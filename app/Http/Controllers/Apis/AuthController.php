@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Apis;
 
 use App\Helpers\ApiResponse;
 use Illuminate\Http\Request;
@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Validator;
+use App\Http\Controllers\Controller;
 
 class AuthController extends Controller
 {
@@ -17,7 +18,7 @@ class AuthController extends Controller
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function register(Request $request)
+    public function registerFarmer(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -52,7 +53,7 @@ class AuthController extends Controller
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function login (Request $request) {
+    public function login(Request $request) {
         $request->validate([
             'phone_number' => 'required|string',
             'password' => 'required|string',
@@ -71,5 +72,29 @@ class AuthController extends Controller
         return ApiResponse::success([
                 'token' => $token,
         ], 'Login successful', 200);
+    }
+
+    /**
+     * Handle user logout.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return ApiResponse::success([], 'Logout successful', 200);
+    }
+
+    /**
+     * Get authenticated user.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function user(Request $request)
+    {
+        return ApiResponse::success($request->user(), 'User retrieved successfully', 200);
     }
 }
