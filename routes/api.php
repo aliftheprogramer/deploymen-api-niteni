@@ -12,10 +12,8 @@ Route::post('/register/farmer', [AuthController::class, 'registerFarmer']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
     Route::post('/logout', [AuthController::class, 'logout']);
-});
 
-// Fields
-Route::middleware('auth:sanctum')->group(function () {
+    // Fields
     Route::get('/fields', [FieldController::class, 'index']);
     Route::get('/fields/{id}', [FieldController::class, 'show']);
     Route::post('/fields', [FieldController::class, 'store']);
