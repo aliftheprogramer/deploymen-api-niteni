@@ -50,11 +50,9 @@ class HarvestController extends Controller
     {
         $data = $request->validate([
             'crop_id' => 'required|exists:crops,id',
-            'user_id' => 'required|exists:users,id',
             'harvest_date' => 'required|date',
             'quantity' => 'required|numeric',
             'unit' => 'required|string|max:20',
-            'method' => 'required|string|max:50',
         ]);
 
         $harvest = $this->harvestService->createHarvest($data);

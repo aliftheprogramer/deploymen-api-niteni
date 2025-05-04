@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('phone_number');
             $table->string('password');
             $table->string('role');
+            $table->string('address')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

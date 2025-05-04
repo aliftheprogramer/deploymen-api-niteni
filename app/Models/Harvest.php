@@ -10,10 +10,10 @@ class Harvest extends Model
     use HasFactory;
 
     protected $fillable = [
-        'crop_id', 
         'quantity', 
         'unit',
-        'harvest_date'
+        'harvest_date',
+        'crop_id'
     ];
 
     public function crop()
