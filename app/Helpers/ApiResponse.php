@@ -12,7 +12,7 @@ class ApiResponse
      * @param int $statusCode
      * @return \Illuminate\Http\JsonResponse
      */
-    public static function success($data = null, $message = 'Success', $statusCode = 200)
+    public static function success($message = 'Success', $data = null, $statusCode = 200)
     {
         return response()->json([
             'status' => 'success',

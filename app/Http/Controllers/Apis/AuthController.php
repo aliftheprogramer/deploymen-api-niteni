@@ -29,7 +29,7 @@ class AuthController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return ApiResponse::error($validator->errors()->first(), 'Validation failed', 422);
+            return ApiResponse::error('Validation failed', $validator->errors()->first());
         }
 
         $user = User::create([
@@ -41,10 +41,10 @@ class AuthController extends Controller
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return ApiResponse::success([
+        return ApiResponse::success('Registration successful', [
             'user' => $user,
             'token' => $token,
-        ], 'Registration successful', 201);
+        ]);
     }
     
     /**
@@ -69,9 +69,9 @@ class AuthController extends Controller
     
         $token = $user->createToken('auth_token')->plainTextToken;
         
-        return ApiResponse::success([
+        return ApiResponse::success('Login successful', [
                 'token' => $token,
-        ], 'Login successful', 200);
+        ]);
     }
 
     /**
@@ -84,7 +84,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return ApiResponse::success([], 'Logout successful', 200);
+        return ApiResponse::success('Logout successful');
     }
 
     /**
@@ -95,6 +95,6 @@ class AuthController extends Controller
      */
     public function user(Request $request)
     {
-        return ApiResponse::success($request->user(), 'User retrieved successfully', 200);
+        return ApiResponse::success('User retrieved successfully', $request->user());
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\FieldService;
 use Illuminate\Http\JsonResponse;
+use App\Helpers\ApiResponse;
 
 class FieldController extends Controller
 {
@@ -24,7 +25,7 @@ class FieldController extends Controller
     public function index(): JsonResponse
     {
         $fields = $this->fieldService->getAllFields();
-        return response()->json($fields);
+        return ApiResponse::success('Fields retrieved successfully', $fields);
     }
 
     /**
@@ -36,7 +37,7 @@ class FieldController extends Controller
     public function show(int $id): JsonResponse
     {
         $field = $this->fieldService->getFieldById($id);
-        return response()->json($field);
+        return ApiResponse::success('Field retrieved successfully', $field);
     }
 
     /**
@@ -54,7 +55,7 @@ class FieldController extends Controller
         ]);
 
         $field = $this->fieldService->createField($data);
-        return response()->json($field, 201);
+        return ApiResponse::success('Field created successfully', $field);
     }
 
     /**
@@ -73,7 +74,7 @@ class FieldController extends Controller
         ]);
 
         $field = $this->fieldService->updateField($id, $data);
-        return response()->json($field);
+        return ApiResponse::success('Field updated successfully', $field);
     }
 
     /**
@@ -85,6 +86,6 @@ class FieldController extends Controller
     public function destroy(int $id): JsonResponse
     {
         $this->fieldService->deleteField($id);
-        return response()->json(['message' => 'Field deleted successfully']);
+        return ApiResponse::success('Field deleted successfully');
     }
 }
