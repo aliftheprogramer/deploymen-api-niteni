@@ -5,14 +5,22 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Apis\AuthController;
 use App\Http\Controllers\Apis\FieldController;
 use App\Http\Controllers\Apis\HarvestController;
+use App\Http\Controllers\Apis\UserController;
 
 
 // Auth
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/auth/register/farmer', [AuthController::class, 'registerFarmer']);
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/auth/user', [AuthController::class, 'user']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+    // Users
+    Route::get('/users', [UserController::class, 'index']);
+    Route::get('/users/current', [UserController::class, 'getCurrentUser']);
+    Route::get('/users/{id}', [UserController::class, 'show']);
+    Route::post('/users', [UserController::class, 'store']);
+    Route::put('/users/{id}', [UserController::class, 'update']);
+    Route::delete('/users/{id}', [UserController::class, 'destroy']);
 
     // Fields
     Route::get('/fields', [FieldController::class, 'index']);

@@ -86,15 +86,4 @@ class AuthController extends Controller
 
         return ApiResponse::success('Logout successful');
     }
-
-    /**
-     * Get authenticated user.
-     *
-     * @param \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function user(Request $request)
-    {
-        return ApiResponse::success('User retrieved successfully', $request->user());
-    }
 }
