@@ -29,7 +29,7 @@ class AuthController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return ApiResponse::error('Validation failed', $validator->errors()->first());
+            throw ValidationException::withMessages($validator->errors()->toArray());
         }
 
         $user = User::create([

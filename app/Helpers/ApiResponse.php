@@ -29,7 +29,7 @@ class ApiResponse
      * @param array|null $errors
      * @return \Illuminate\Http\JsonResponse
      */
-    public static function error($errors = null, $message = 'Error', $statusCode = 400)
+    public static function error($message = 'Error', $errors = null, $statusCode = 400)
     {
         return response()->json([
             'status' => 'error',
