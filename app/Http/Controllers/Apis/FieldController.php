@@ -49,10 +49,30 @@ class FieldController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'land_area' => 'required|numeric',
-            'address' => 'required|string|max:255',
-            'coordinates' => 'required|string',
+            'name' => 'required|string|max:255',
+            'land_area' => 'required|numeric|min:0',
+            'hamlet' => 'nullable|string|max:255',
+            'village' => 'nullable|string|max:255',
+            'sub_district' => 'nullable|string|max:255',
+            // 'photo' => 'nullable|string|max:255', // Or file upload rules
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
+
+        // Handle file upload for update if necessary
+        // if ($request->hasFile('photo') && $request->file('photo')->isValid()) {
+        //     // Optionally, delete the old photo first
+        //     // if ($field->photo) {
+        //     //     Storage::disk('public')->delete($field->photo);
+        //     // }
+        //     $path = $request->file('photo')->store('field_photos', 'public');
+        //     $validatedData['photo'] = $path;
+        // } elseif ($request->input('remove_photo')) { // Example: checkbox to remove photo
+        //      // Optionally, delete the old photo
+        //      // if ($field->photo) {
+        //      //    Storage::disk('public')->delete($field->photo);
+        //      // }
+        //     $validatedData['photo'] = null;
+        // }
 
         $field = $this->fieldService->createField($data);
         return ApiResponse::success('Field created successfully', $field);
@@ -68,9 +88,13 @@ class FieldController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
-            'land_area' => 'required|numeric',
-            'address' => 'required|string|max:255',
-            'coordinates' => 'required|string',
+            'name' => 'required|string|max:255',
+            'land_area' => 'required|numeric|min:0',
+            'hamlet' => 'nullable|string|max:255',
+            'village' => 'nullable|string|max:255',
+            'sub_district' => 'nullable|string|max:255',
+            // 'photo' => 'nullable|string|max:255', // Or file upload rules
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
         $field = $this->fieldService->updateField($id, $data);

@@ -10,9 +10,12 @@ class Field extends Model
     use HasFactory;
 
     protected $fillable = [
+        'name',
         'land_area',
-        'address',
-        'coordinates',
+        'hamlet',
+        'village',
+        'sub_district',
+        'photo',
     ];
 
     // A field can have many crops
