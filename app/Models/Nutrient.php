@@ -9,6 +9,11 @@ class Nutrient extends Model
 {
     use HasFactory;
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
     protected $fillable = [
         'name',
         'category',
@@ -17,9 +22,15 @@ class Nutrient extends Model
         'unit',
     ];
 
-    // A nutrient can be used in many crop_nutrients
-    public function cropNutrients()
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
     {
-        return $this->hasMany(CropNutrient::class);
+        return [
+            'price' => 'decimal:2',
+        ];
     }
 }

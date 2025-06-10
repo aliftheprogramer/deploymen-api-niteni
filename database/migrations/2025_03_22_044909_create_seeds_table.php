@@ -14,11 +14,11 @@ return new class extends Migration
         Schema::create('seeds', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('brand');
-            $table->string('variety');
-            $table->integer('stock');
-            $table->string('unit');
-            $table->decimal('price', 10, 2);
+            $table->string('brand')->nullable();
+            $table->string('variety')->nullable();
+            $table->decimal('stock', 10, 2)->nullable();
+            $table->enum('unit', ['kg', 'g', 'butir', 'pack']);
+            $table->decimal('price', 12, 2)->comment('Harga per unit');
             $table->timestamps();
         });
     }

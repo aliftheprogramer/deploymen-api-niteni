@@ -9,6 +9,11 @@ class Seed extends Model
 {
     use HasFactory;
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
     protected $fillable = [
         'name',
         'brand',
@@ -18,9 +23,16 @@ class Seed extends Model
         'price',
     ];
 
-    // A seed can be used in many crops
-    public function crops()
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
     {
-        return $this->hasMany(Crop::class);
+        return [
+            'stock' => 'decimal:2',
+            'price' => 'decimal:2',
+        ];
     }
 }
