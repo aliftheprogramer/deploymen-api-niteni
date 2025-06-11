@@ -3,36 +3,41 @@
 namespace App\Repositories;
 
 use App\Models\Field;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
 
 class FieldRepository
 {
     /**
-     * Get all fields.
+     * Mengambil semua data field dengan paginasi.
+     * Hanya mengambil field milik user yang sedang login.
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @param int $perPage Jumlah item per halaman.
+     * @return LengthAwarePaginator
      */
-    public function getAll(): EloquentCollection
+    public function getAllPaginated(int $perPage = 15): LengthAwarePaginator
     {
-        return Field::all();
+        // Mengambil fields hanya milik user yang terotentikasi, dan memuat relasi user
+        return Auth::user()->fields()->with('user')->latest()->paginate($perPage);
     }
 
     /**
-     * Get a specific field by its ID.
+     * Mencari field berdasarkan ID.
      *
-     * @param  int  $id
-     * @return \App\Models\Field
+     * @param int $id
+     * @return Field|null
      */
-    public function getById(int $id): Field
+    public function findById(int $id): ?Field
     {
-        return Field::findOrFail($id);
+        // Memuat relasi user saat mencari
+        return Field::with('user')->find($id);
     }
 
     /**
-     * Create a new field.
+     * Membuat data field baru.
      *
-     * @param  array  $data
-     * @return \App\Models\Field
+     * @param array $data
+     * @return Field
      */
     public function create(array $data): Field
     {
@@ -40,28 +45,26 @@ class FieldRepository
     }
 
     /**
-     * Update an existing field.
+     * Memperbarui data field yang ada.
      *
-     * @param  int  $id
-     * @param  array  $data
-     * @return \App\Models\Field
+     * @param Field $field
+     * @param array $data
+     * @return Field
      */
-    public function update(int $id, array $data): Field
+    public function update(Field $field, array $data): Field
     {
-        $field = Field::findOrFail($id);
         $field->update($data);
         return $field;
     }
 
     /**
-     * Delete a field.
+     * Menghapus data field.
      *
-     * @param  int  $id
+     * @param Field $field
      * @return bool
      */
-    public function delete(int $id): bool
+    public function delete(Field $field): bool
     {
-        $field = Field::findOrFail($id);
         return $field->delete();
     }
 }

@@ -5,11 +5,11 @@ namespace App\Exceptions;
 use App\Helpers\ApiResponse;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
-use Illuminate\Http\Response;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class Handler extends ExceptionHandler
 {
@@ -29,41 +29,57 @@ class Handler extends ExceptionHandler
      */
     public function register(): void
     {
-        $this->reportable(function (Throwable $e) {
-            //
+        $this->renderable(function (Throwable $e, $request) {
+            // Hanya jalankan handler ini jika request menargetkan API
+            if ($request->is('api/*')) {
+                return $this->handleApiException($e);
+            }
         });
     }
 
-    public function render($request, Throwable $exception)
+    /**
+     * Menangani semua exception untuk API dan mengembalikannya dalam format JSON.
+     *
+     * @param \Throwable $exception
+     * @return \Illuminate\Http\JsonResponse
+     */
+    private function handleApiException(Throwable $exception): \Illuminate\Http\JsonResponse
     {
-        // Tangani ModelNotFoundException (404)
         if ($exception instanceof ModelNotFoundException) {
-            return ApiResponse::error(
-                'Data tidak ditemukan.',
-                null,
-                Response::HTTP_NOT_FOUND
-            );
+            return ApiResponse::notFound('Sumber daya yang diminta tidak ditemukan.');
         }
 
-        // Tangani ValidationException (422)
+        if ($exception instanceof NotFoundHttpException) {
+            return ApiResponse::notFound('Endpoint yang diminta tidak ada.');
+        }
+        
+        if ($exception instanceof AuthorizationException) {
+            return ApiResponse::forbidden('Anda tidak memiliki hak untuk melakukan aksi ini.');
+        }
+        
+        if ($exception instanceof AuthenticationException) {
+            return ApiResponse::unauthorized('Otentikasi dibutuhkan untuk mengakses sumber daya ini.');
+        }
+
         if ($exception instanceof ValidationException) {
-            return ApiResponse::error(
-                $exception->errors(),
-                $exception->getMessage(),
-                Response::HTTP_UNPROCESSABLE_ENTITY
-            );
+            return ApiResponse::validationError($exception->errors(), 'Data yang diberikan tidak valid.');
+        }
+        
+        // Exception lain yang tidak terduga (500 Internal Server Error)
+        // Sembunyikan detail error di lingkungan produksi untuk keamanan
+        $message = config('app.debug') 
+            ? $exception->getMessage() 
+            : 'Terjadi kesalahan pada server.';
+            
+        $statusCode = method_exists($exception, 'getStatusCode') 
+            ? $exception->getStatusCode() 
+            : 500;
+
+        // Pastikan status code valid
+        if ($statusCode < 100 || $statusCode >= 600) {
+            $statusCode = 500;
         }
 
-        // Get status code safely
-        $statusCode = $exception instanceof HttpException
-            ? $exception->getStatusCode()
-            : Response::HTTP_INTERNAL_SERVER_ERROR;
-
-        // Return standardized error response
-        return ApiResponse::error(
-            null,
-            $exception->getMessage(),
-            $statusCode
-        );
+        return ApiResponse::error($message, null, $statusCode);
     }
 }

@@ -13,16 +13,16 @@ return new class extends Migration
     {
         Schema::create('fields', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('name'); // <-- Kolom baru untuk nama lahan
             $table->decimal('land_area', 10, 2)->comment('Luas lahan dalam satuan meter persegi');
+            $table->decimal('latitude', 10, 8)->nullable(); // <-- Kolom baru untuk latitude
+            $table->decimal('longitude', 11, 8)->nullable(); // <-- Kolom baru untuk longitude
             $table->string('picture')->nullable();
             $table->string('sub_village')->nullable()->comment('Dusun/Lingkungan');
             $table->string('village')->comment('Desa/Kelurahan');
             $table->string('district')->comment('Kecamatan');
             $table->timestamps();
-
-            // Definisi Foreign Key Manual
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 

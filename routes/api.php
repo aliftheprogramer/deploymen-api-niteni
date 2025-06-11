@@ -1,38 +1,31 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Apis\AuthController;
-use App\Http\Controllers\Apis\FieldController;
-use App\Http\Controllers\Apis\HarvestController;
-use App\Http\Controllers\Apis\UserController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FieldController; 
+use App\Models\User;
+
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::get('/me', [AuthController::class, 'me']);
+
+        // Example of role middleware using constants
+        // ->middleware('role:' . User::ROLE_PARTNER)
+        Route::post('/register-special', [AuthController::class, 'registerSpecialUser']);
+    });
+});
 
 
-// Auth
-Route::post('/auth/login', [AuthController::class, 'login']);
-Route::post('/auth/register/farmer', [AuthController::class, 'registerFarmer']);
 Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/auth/logout', [AuthController::class, 'logout']);
-
-    // Users
-    Route::get('/users', [UserController::class, 'index']);
-    Route::get('/users/current', [UserController::class, 'getCurrentUser']);
-    Route::get('/users/{id}', [UserController::class, 'show']);
-    Route::post('/users', [UserController::class, 'store']);
-    Route::put('/users/{id}', [UserController::class, 'update']);
-    Route::delete('/users/{id}', [UserController::class, 'destroy']);
-
-    // Fields
+    // Rute untuk mengelola Field secara manual
     Route::get('/fields', [FieldController::class, 'index']);
-    Route::get('/fields/{id}', [FieldController::class, 'show']);
     Route::post('/fields', [FieldController::class, 'store']);
-    Route::put('/fields/{id}', [FieldController::class, 'update']);
-    Route::delete('/fields/{id}', [FieldController::class, 'destroy']);
-
-    // Harvests
-    Route::get('/harvests', [HarvestController::class, 'index']);
-    Route::get('/harvests/{id}', [HarvestController::class, 'show']);
-    Route::post('/harvests', [HarvestController::class, 'store']);
-    Route::put('/harvests/{id}', [HarvestController::class, 'update']);
-    Route::delete('/harvests/{id}', [HarvestController::class, 'destroy']);
+    Route::get('/fields/{id}', [FieldController::class, 'show'])->where('id', '[0-9]+');
+    // Gunakan POST dengan _method='PUT' untuk update jika form-data (gambar)
+    Route::put('/fields/{id}', [FieldController::class, 'update'])->where('id', '[0-9]+');
+    Route::delete('/fields/{id}', [FieldController::class, 'destroy'])->where('id', '[0-9]+');
 });

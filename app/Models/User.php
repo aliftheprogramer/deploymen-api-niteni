@@ -2,15 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasApiTokens;
+
+    // --- Role Constants Definition ---
+    public const ROLE_FARMER = 'farmer';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_PARTNER = 'partner';
+
+    public const ROLES = [
+        self::ROLE_FARMER,
+        self::ROLE_ADMIN,
+        self::ROLE_PARTNER,
+    ];
+    // --- End of Constants Definition ---
+
 
     /**
      * The attributes that are mass assignable.
@@ -22,7 +35,7 @@ class User extends Authenticatable
         'email',
         'password',
         'phone_number',
-        'role',
+        'role', // Role can now be filled on create
         'address',
     ];
 
@@ -49,17 +62,12 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Mendapatkan semua lahan (fields) yang dimiliki oleh user ini.
-     */
+    // Relationships
     public function fields(): HasMany
     {
         return $this->hasMany(Field::class);
     }
-
-    /**
-     * Mendapatkan semua tanaman (crops) yang dikoordinatori oleh user ini.
-     */
+    
     public function coordinatedCrops(): HasMany
     {
         return $this->hasMany(Crop::class, 'field_coordinator_id');
