@@ -21,14 +21,13 @@ class Field extends Model
         'sub_village',
         'village',
         'district',
+        'soil_type',
     ];
 
     protected function casts(): array
     {
         return [
             'land_area' => 'float',
-            'latitude' => 'float',
-            'longitude' => 'float',
         ];
     }
     

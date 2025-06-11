@@ -116,6 +116,7 @@ class FieldController extends Controller
             'district' => $field->district,
             'latitude' => $field->latitude,
             'longitude' => $field->longitude,
+            'soil_type' => $field->soil_type,
             'created_at' => $field->created_at->toDateTimeString(),
             'updated_at' => $field->updated_at->toDateTimeString(),
         ];

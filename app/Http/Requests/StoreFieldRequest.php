@@ -16,8 +16,9 @@ class StoreFieldRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'land_area' => 'required|numeric|min:0',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
+            'latitude' => 'nullable|string|max:255',
+            'longitude' => 'nullable|string|max:255',
+            'soil_type' => 'nullable|string|max:100',
             'picture' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'sub_village' => 'nullable|string|max:255',
             'village' => 'required|string|max:255',

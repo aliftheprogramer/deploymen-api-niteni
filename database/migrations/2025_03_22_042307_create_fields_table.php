@@ -14,14 +14,15 @@ return new class extends Migration
         Schema::create('fields', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('name'); // <-- Kolom baru untuk nama lahan
+            $table->string('name'); 
             $table->decimal('land_area', 10, 2)->comment('Luas lahan dalam satuan meter persegi');
-            $table->decimal('latitude', 10, 8)->nullable(); // <-- Kolom baru untuk latitude
-            $table->decimal('longitude', 11, 8)->nullable(); // <-- Kolom baru untuk longitude
+            $table->string('latitude')->nullable();
+            $table->string('longitude')->nullable();
             $table->string('picture')->nullable();
             $table->string('sub_village')->nullable()->comment('Dusun/Lingkungan');
             $table->string('village')->comment('Desa/Kelurahan');
             $table->string('district')->comment('Kecamatan');
+            $table->string('soil_type')->nullable()->comment('Jenis tanah');
             $table->timestamps();
         });
     }

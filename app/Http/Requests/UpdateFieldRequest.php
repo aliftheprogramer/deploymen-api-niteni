@@ -16,8 +16,9 @@ class UpdateFieldRequest extends FormRequest
         return [
             'name' => 'sometimes|required|string|max:255',
             'land_area' => 'sometimes|required|numeric|min:0',
-            'latitude' => 'sometimes|nullable|numeric|between:-90,90',
-            'longitude' => 'sometimes|nullable|numeric|between:-180,180',
+            'latitude' => 'sometimes|nullable|string|max:255',
+            'longitude' => 'sometimes|nullable|string|max:255',
+            'soil_type' => 'sometimes|nullable|string|max:100',
             'picture' => 'sometimes|nullable|image|mimes:jpeg,png,jpg|max:2048',
             'sub_village' => 'sometimes|nullable|string|max:255',
             'village' => 'sometimes|required|string|max:255',
