@@ -9,15 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class CropNutrient extends Model
 {
     use HasFactory;
-    
-    // Jika nama tabel tidak mengikuti konvensi Laravel (plural), definisikan di sini
-    // protected $table = 'crop_nutrients';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+    protected $table = 'crop_nutrients';
+
     protected $fillable = [
         'crop_id',
         'nutrient_id',
@@ -30,31 +24,20 @@ class CropNutrient extends Model
         'nutrient_price_per_unit_snapshot',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'application_date' => 'date',
-            'quantity' => 'decimal:2',
-            'nutrient_price_per_unit_snapshot' => 'decimal:2',
+            'quantity' => 'float',
+            'nutrient_price_per_unit_snapshot' => 'float',
         ];
     }
 
-    /**
-     * Mendapatkan data tanaman (crop) yang menerima nutrisi ini.
-     */
     public function crop(): BelongsTo
     {
         return $this->belongsTo(Crop::class);
     }
 
-    /**
-     * Mendapatkan data master nutrisi yang digunakan.
-     */
     public function nutrient(): BelongsTo
     {
         return $this->belongsTo(Nutrient::class);

@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Services;
+
+use App\Repositories\NutrientRepository;
+use App\Models\Nutrient;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Request;
+
+class NutrientService
+{
+    protected $nutrientRepository;
+
+    public function __construct(NutrientRepository $nutrientRepository)
+    {
+        $this->nutrientRepository = $nutrientRepository;
+    }
+
+    public function getAllNutrients(Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->get('per_page', 15);
+        return $this->nutrientRepository->getAllPaginated($request, $perPage);
+    }
+
+    public function createNutrient(array $data): Nutrient
+    {
+        return $this->nutrientRepository->create($data);
+    }
+
+    public function updateNutrient(Nutrient $nutrient, array $data): Nutrient
+    {
+        return $this->nutrientRepository->update($nutrient, $data);
+    }
+
+    public function deleteNutrient(Nutrient $nutrient): bool
+    {
+        return $this->nutrientRepository->delete($nutrient);
+    }
+}

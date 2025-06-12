@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FieldController; 
 use App\Http\Controllers\Api\HarvestController; 
 use App\Http\Controllers\Api\CropController; 
+use App\Http\Controllers\Api\CropNutrientController; 
+use App\Http\Controllers\Api\NutrientController; 
 use App\Models\User;
 
 Route::prefix('auth')->group(function () {
@@ -45,4 +47,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // Gunakan POST untuk update agar bisa menangani multipart/form-data (gambar)
     Route::post('/fields/{field}', [FieldController::class, 'update'])->where('id', '[0-9]+');
     Route::delete('/fields/{field}', [FieldController::class, 'destroy'])->where('id', '[0-9]+');
+
+    // Crop Nutriens
+    Route::post('/crops/{crop}/nutrients', [CropNutrientController::class, 'store']);
+    Route::delete('/crop-nutrients/{cropNutrient}', [CropNutrientController::class, 'destroy']);
+
+    // Nutrient
+    Route::apiResource('nutrients', NutrientController::class)->except(['store', 'update']);
+    Route::post('/nutrients', [NutrientController::class, 'store']);
+    Route::post('/nutrients/{nutrient}', [NutrientController::class, 'update']);
 });
