@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('harvests', function (Blueprint $table) {
             $table->id();
-            // PERUBAHAN: Definisi foreign key manual
             $table->unsignedBigInteger('crop_id');
             $table->date('harvest_date');
             $table->decimal('quantity', 10, 2);
@@ -31,10 +30,10 @@ return new class extends Migration
             $table->string('seed_name_snapshot');
             $table->string('seed_variety_snapshot')->nullable();
             $table->string('coordinator_name_snapshot')->nullable();
+            $table->decimal('yield', 10, 4)->comment('Hasil panen per meter persegi (quantity/land_area)');
             
             $table->timestamps();
 
-            // Definisi constraint secara manual
             $table->foreign('crop_id')->references('id')->on('crops')->onDelete('cascade');
         });
     }

@@ -52,7 +52,7 @@ class HarvestController extends Controller
         $harvestsPaginator = $this->harvestService->getHarvestsForCrop($crop, $perPage);
         
         $transformedData = $harvestsPaginator->getCollection()->map(function ($harvest) {
-            return $this->formatHarvest($harvest);
+            return $this->formatHarvestSummary($harvest);
         });
 
         return ApiResponse::success('Harvest records retrieved successfully.', [
@@ -72,7 +72,7 @@ class HarvestController extends Controller
 
         $harvest = $this->harvestService->createHarvest($crop, $request->validated());
 
-        return ApiResponse::created($this->formatHarvest($harvest), 'Harvest record created successfully.');
+        return ApiResponse::created($this->formatHarvestSummary($harvest), 'Harvest record created successfully.');
     }
 
     public function show(Harvest $harvest)
@@ -87,7 +87,7 @@ class HarvestController extends Controller
 
         $updatedHarvest = $this->harvestService->updateHarvest($harvest, $request->validated());
 
-        return ApiResponse::success('Harvest record updated successfully.', $this->formatHarvest($updatedHarvest));
+        return ApiResponse::success('Harvest record updated successfully.', $this->formatHarvestSummary($updatedHarvest));
     }
 
     public function destroy(Harvest $harvest)
@@ -107,8 +107,9 @@ class HarvestController extends Controller
         return [
             'id' => $harvest->id,
             'harvest_date' => $harvest->harvest_date,
-            'quantity' => (float) $harvest->quantity,
+            'quantity' => $harvest->quantity,
             'unit' => $harvest->unit,
+            'yield' => $harvest->yield, // <-- Ditambahkan
             'seed_name' => $harvest->seed_name_snapshot,
             'variety' => $harvest->seed_variety_snapshot,
             'field_name' => $harvest->field_name_snapshot,
@@ -124,8 +125,9 @@ class HarvestController extends Controller
             'id' => $harvest->id,
             'crop_id' => $harvest->crop_id,
             'harvest_date' => $harvest->harvest_date,
-            'quantity' => (float) $harvest->quantity,
+            'quantity' => $harvest->quantity,
             'unit' => $harvest->unit,
+            'yield_per_meter_square' => $harvest->yield, // <-- Ditambahkan
             'snapshot_details' => [
                 'field_name' => $harvest->field_name_snapshot,
                 'soil_type' => $harvest->soil_type_snapshot,
@@ -138,7 +140,7 @@ class HarvestController extends Controller
                     'latitude' => $harvest->latitude_snapshot,
                     'longitude' => $harvest->longitude_snapshot,
                 ],
-                'land_area' => (float) $harvest->field_land_area_snapshot,
+                'land_area' => $harvest->field_land_area_snapshot,
                 'seed' => [
                     'name' => $harvest->seed_name_snapshot,
                     'variety' => $harvest->seed_variety_snapshot,

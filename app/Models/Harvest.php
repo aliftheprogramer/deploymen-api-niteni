@@ -26,6 +26,7 @@ class Harvest extends Model
         'seed_name_snapshot',
         'seed_variety_snapshot',
         'coordinator_name_snapshot',
+        'yield', 
     ];
 
     protected function casts(): array
@@ -34,6 +35,7 @@ class Harvest extends Model
             'harvest_date' => 'date',
             'quantity' => 'float',
             'field_land_area_snapshot' => 'float',
+            'yield' => 'float',
         ];
     }
     

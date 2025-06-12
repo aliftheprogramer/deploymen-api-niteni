@@ -28,10 +28,8 @@ class HarvestService
 
     public function createHarvest(Crop $crop, array $data): Harvest
     {
-        // Load relasi yang diperlukan untuk membuat snapshot
-        $crop->load(['field.user', 'seed', 'coordinator']);
+        $crop->load(['field', 'seed', 'coordinator']);
 
-        // Menyiapkan data snapshot dari relasi
         $snapshotData = [
             'crop_id' => $crop->id,
             'field_name_snapshot' => $crop->field->name,
@@ -46,8 +44,15 @@ class HarvestService
             'seed_variety_snapshot' => $crop->seed->variety,
             'coordinator_name_snapshot' => $crop->coordinator?->name,
         ];
+        
+        // --- Logika Kalkulasi Yield ---
+        $landArea = (float) $snapshotData['field_land_area_snapshot'];
+        $quantity = (float) $data['quantity'];
+        $yield = ($landArea > 0) ? ($quantity / $landArea) : 0;
+        
+        $snapshotData['yield'] = $yield;
+        // --- Akhir Logika Kalkulasi ---
 
-        // Gabungkan data request dengan data snapshot
         $fullData = array_merge($data, $snapshotData);
 
         return $this->harvestRepository->create($fullData);
