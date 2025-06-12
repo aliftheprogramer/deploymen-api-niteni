@@ -8,6 +8,20 @@ use Illuminate\Database\Eloquent\Model;
 class Seed extends Model
 {
     use HasFactory;
+    
+    // --- Definisi Konstanta untuk Unit Berat ---
+    public const UNIT_KG = 'kg';
+    public const UNIT_G = 'g';
+    public const UNIT_TON = 'ton';
+    public const UNIT_QUINTAL = 'quintal';
+
+    public const WEIGHT_UNITS = [
+        self::UNIT_KG,
+        self::UNIT_G,
+        self::UNIT_TON,
+        self::UNIT_QUINTAL,
+    ];
+    // --- Akhir Definisi Konstanta ---
 
     /**
      * The attributes that are mass assignable.

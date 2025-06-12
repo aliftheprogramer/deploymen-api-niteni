@@ -10,42 +10,33 @@ class Harvest extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'crop_id',
         'harvest_date',
         'quantity',
         'unit',
-        'seed_name_snapshot',
-        'seed_variety_snapshot',
+        'field_name_snapshot',
+        'soil_type_snapshot',
+        'latitude_snapshot',
+        'longitude_snapshot',
         'sub_village_snapshot',
         'village_snapshot',
         'district_snapshot',
         'field_land_area_snapshot',
+        'seed_name_snapshot',
+        'seed_variety_snapshot',
         'coordinator_name_snapshot',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'harvest_date' => 'date',
-            'quantity' => 'decimal:2',
-            'field_land_area_snapshot' => 'decimal:2',
+            'quantity' => 'float',
+            'field_land_area_snapshot' => 'float',
         ];
     }
-
-    /**
-     * Mendapatkan data tanaman (crop) dari panen ini.
-     */
+    
     public function crop(): BelongsTo
     {
         return $this->belongsTo(Crop::class);

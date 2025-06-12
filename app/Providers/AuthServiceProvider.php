@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use App\Models\Field;
+use App\Models\Harvest;
 use App\Policies\FieldPolicy;
+use App\Policies\HarvestPolicy;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -14,7 +16,8 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        Field::class => FieldPolicy::class, // <-- DAFTARKAN POLICY DI SINI
+        Field::class => FieldPolicy::class, 
+        Harvest::class => HarvestPolicy::class,
     ];
 
     /**

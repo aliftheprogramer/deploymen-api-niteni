@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\Models\Seed;
 
 return new class extends Migration
 {
@@ -17,7 +18,7 @@ return new class extends Migration
             $table->string('brand')->nullable();
             $table->string('variety')->nullable();
             $table->decimal('stock', 10, 2)->nullable();
-            $table->enum('unit', ['kg', 'g', 'butir', 'pack']);
+            $table->enum('unit', Seed::WEIGHT_UNITS);
             $table->decimal('price', 12, 2)->comment('Harga per unit');
             $table->timestamps();
         });

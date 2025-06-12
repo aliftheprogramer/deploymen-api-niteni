@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FieldController; 
+use App\Http\Controllers\Api\HarvestController; 
 use App\Models\User;
 
 Route::prefix('auth')->group(function () {
@@ -21,11 +22,17 @@ Route::prefix('auth')->group(function () {
 
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Rute untuk mengelola Field secara manual
+    // Fields
     Route::get('/fields', [FieldController::class, 'index']);
     Route::post('/fields', [FieldController::class, 'store']);
     Route::get('/fields/{id}', [FieldController::class, 'show'])->where('id', '[0-9]+');
-    // Gunakan POST dengan _method='PUT' untuk update jika form-data (gambar)
     Route::put('/fields/{id}', [FieldController::class, 'update'])->where('id', '[0-9]+');
     Route::delete('/fields/{id}', [FieldController::class, 'destroy'])->where('id', '[0-9]+');
+
+    // Harvests
+    Route::get('/crops/{crop}/harvests', [HarvestController::class, 'index']);
+    Route::post('/crops/{crop}/harvests', [HarvestController::class, 'store']);
+    Route::get('/harvests/{harvest}', [HarvestController::class, 'show']);
+    Route::put('/harvests/{harvest}', [HarvestController::class, 'update']);
+    Route::delete('/harvests/{harvest}', [HarvestController::class, 'destroy']);
 });
