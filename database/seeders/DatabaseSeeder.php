@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             HarvestSeeder::class,
             NutrientSeeder::class,
             CropNutrientSeeder::class,
+            ActiveCropFieldSeeder::class,
         ]);
     }
 }
