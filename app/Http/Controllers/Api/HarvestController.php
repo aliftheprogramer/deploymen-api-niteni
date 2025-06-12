@@ -21,6 +21,29 @@ class HarvestController extends Controller
         $this->harvestService = $harvestService;
     }
 
+    /**
+     * Endpoint baru untuk mengambil daftar semua riwayat panen milik user.
+     */
+    public function history(Request $request)
+    {
+        $perPage = $request->get('per_page', 15);
+        $harvestsPaginator = $this->harvestService->getHarvestHistory($perPage);
+
+        $transformedData = $harvestsPaginator->getCollection()->map(function ($harvest) {
+            return $this->formatHarvestSummary($harvest);
+        });
+
+        return ApiResponse::success('Harvest history retrieved successfully.', [
+            'data' => $transformedData,
+            'pagination' => [
+                'total' => $harvestsPaginator->total(),
+                'per_page' => $harvestsPaginator->perPage(),
+                'current_page' => $harvestsPaginator->currentPage(),
+                'last_page' => $harvestsPaginator->lastPage(),
+            ]
+        ]);
+    }
+
     public function index(Request $request, Crop $crop)
     {
         Gate::authorize('viewAny', $crop);
@@ -45,7 +68,7 @@ class HarvestController extends Controller
 
     public function store(StoreHarvestRequest $request, Crop $crop)
     {
-        Gate::authorize('create', $crop);
+        // Gate::authorize('create', $crop);
 
         $harvest = $this->harvestService->createHarvest($crop, $request->validated());
 
@@ -55,7 +78,7 @@ class HarvestController extends Controller
     public function show(Harvest $harvest)
     {
         Gate::authorize('view', $harvest);
-        return ApiResponse::success('Harvest record retrieved successfully.', $this->formatHarvest($harvest));
+        return ApiResponse::success('Harvest record retrieved successfully.', $this->formatHarvestDetail($harvest));
     }
 
     public function update(UpdateHarvestRequest $request, Harvest $harvest)
@@ -76,27 +99,53 @@ class HarvestController extends Controller
         return ApiResponse::success('Harvest record deleted successfully.');
     }
 
-    private function formatHarvest(Harvest $harvest): array
+    /**
+     * Helper untuk format daftar riwayat panen (lebih ringkas).
+     */
+    private function formatHarvestSummary(Harvest $harvest): array
+    {
+        return [
+            'id' => $harvest->id,
+            'harvest_date' => $harvest->harvest_date,
+            'quantity' => (float) $harvest->quantity,
+            'unit' => $harvest->unit,
+            'seed_name' => $harvest->seed_name_snapshot,
+            'variety' => $harvest->seed_variety_snapshot,
+            'field_name' => $harvest->field_name_snapshot,
+        ];
+    }
+    
+    /**
+     * Helper untuk format detail satu panen (lebih lengkap).
+     */
+    private function formatHarvestDetail(Harvest $harvest): array
     {
         return [
             'id' => $harvest->id,
             'crop_id' => $harvest->crop_id,
-            'harvest_date' => $harvest->harvest_date->toDateString(),
-            'quantity' => $harvest->quantity,
+            'harvest_date' => $harvest->harvest_date,
+            'quantity' => (float) $harvest->quantity,
             'unit' => $harvest->unit,
             'snapshot_details' => [
                 'field_name' => $harvest->field_name_snapshot,
                 'soil_type' => $harvest->soil_type_snapshot,
-                'address' => "{$harvest->sub_village_snapshot}, {$harvest->village_snapshot}, {$harvest->district_snapshot}",
+                'address' => [
+                    'sub_village' => $harvest->sub_village_snapshot,
+                    'village' => $harvest->village_snapshot,
+                    'district' => $harvest->district_snapshot,
+                ],
                 'coordinates' => [
                     'latitude' => $harvest->latitude_snapshot,
                     'longitude' => $harvest->longitude_snapshot,
                 ],
-                'land_area' => $harvest->field_land_area_snapshot,
-                'seed' => "{$harvest->seed_name_snapshot} ({$harvest->seed_variety_snapshot})",
+                'land_area' => (float) $harvest->field_land_area_snapshot,
+                'seed' => [
+                    'name' => $harvest->seed_name_snapshot,
+                    'variety' => $harvest->seed_variety_snapshot,
+                ],
                 'coordinator' => $harvest->coordinator_name_snapshot,
             ],
-            'created_at' => $harvest->created_at->toDateTimeString(),
+            'created_at' => $harvest->created_at,
         ];
     }
 }

@@ -16,6 +16,11 @@ class HarvestService
         $this->harvestRepository = $harvestRepository;
     }
 
+    public function getHarvestHistory(int $perPage = 15): LengthAwarePaginator
+    {
+        return $this->harvestRepository->getHistoryForUserPaginated($perPage);
+    }
+
     public function getHarvestsForCrop(Crop $crop, int $perPage = 15): LengthAwarePaginator
     {
         return $this->harvestRepository->getForCropPaginated($crop, $perPage);

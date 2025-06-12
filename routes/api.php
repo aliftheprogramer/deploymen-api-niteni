@@ -24,6 +24,7 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     // Harvests
+    Route::get('/harvests/history', [HarvestController::class, 'history']);
     Route::get('/crops/{crop}/harvests', [HarvestController::class, 'index']);
     Route::post('/crops/{crop}/harvests', [HarvestController::class, 'store']);
     Route::get('/harvests/{harvest}', [HarvestController::class, 'show']);
