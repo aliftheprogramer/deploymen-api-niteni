@@ -23,14 +23,6 @@ class FieldService
     {
         return $this->fieldRepository->getAllPaginated($perPage);
     }
-    
-    /**
-     * Mengambil satu field berdasarkan ID.
-     */
-    public function getFieldById(int $id): ?Field
-    {
-        return $this->fieldRepository->findById($id);
-    }
 
     /**
      * Membuat field baru, termasuk menangani upload gambar.

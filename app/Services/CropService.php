@@ -21,14 +21,14 @@ class CropService
         return $this->cropRepository->getForFieldPaginated($field, $perPage);
     }
 
-    public function getCropById(int $id): ?Crop
-    {
-        return $this->cropRepository->findById($id);
-    }
-
     public function createCrop(array $data): Crop
     {
         return $this->cropRepository->create($data);
+    }
+
+    public function updateCrop(Crop $crop, array $data): Crop
+    {
+        return $this->cropRepository->update($crop, $data);
     }
 
     public function deleteCrop(Crop $crop): bool

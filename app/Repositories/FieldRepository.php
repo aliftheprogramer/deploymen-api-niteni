@@ -22,18 +22,6 @@ class FieldRepository
     }
 
     /**
-     * Mencari field berdasarkan ID.
-     *
-     * @param int $id
-     * @return Field|null
-     */
-    public function findById(int $id): ?Field
-    {
-        // Memuat relasi user saat mencari
-        return Field::with('user')->find($id);
-    }
-
-    /**
      * Membuat data field baru.
      *
      * @param array $data

@@ -13,11 +13,6 @@ class HarvestRepository
         return $crop->harvests()->latest()->paginate($perPage);
     }
 
-    public function findById(int $id): ?Harvest
-    {
-        return Harvest::find($id);
-    }
-
     public function create(array $data): Harvest
     {
         return Harvest::create($data);

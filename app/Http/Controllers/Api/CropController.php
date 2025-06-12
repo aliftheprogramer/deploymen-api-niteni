@@ -9,6 +9,7 @@ use App\Helpers\ApiResponse;
 use App\Models\Field;
 use App\Models\Crop;
 use App\Http\Requests\StoreCropRequest;
+use App\Http\Requests\UpdateCropRequest; // <-- Impor request baru
 use Illuminate\Support\Facades\Gate;
 
 class CropController extends Controller
@@ -28,8 +29,21 @@ class CropController extends Controller
         Gate::authorize('view', $field); // Memastikan user punya akses ke lahan ini.
 
         $perPage = $request->get('per_page', 15);
-        $crops = $this->cropService->getCropsForField($field, $perPage);
-        // Implementasi paginasi manual...
+        $cropsPaginator = $this->cropService->getCropsForField($field, $perPage);
+        
+        $transformedData = $cropsPaginator->getCollection()->map(function ($crop) {
+            return $this->formatCrop($crop);
+        });
+
+        return ApiResponse::success('Crops retrieved successfully.', [
+            'data' => $transformedData,
+            'pagination' => [
+                'total' => $cropsPaginator->total(),
+                'per_page' => $cropsPaginator->perPage(),
+                'current_page' => $cropsPaginator->currentPage(),
+                'last_page' => $cropsPaginator->lastPage(),
+            ]
+        ]);
     }
 
     /**
@@ -54,7 +68,19 @@ class CropController extends Controller
     {
         Gate::authorize('view', $crop);
 
-        return ApiResponse::success('Crop retrieved successfully.', $this->formatCrop($crop));
+        return ApiResponse::success('Crop retrieved successfully.', $this->formatCrop($crop->load(['seed', 'coordinator'])));
+    }
+
+    /**
+     * Memperbarui data tanaman yang ada.
+     */
+    public function update(UpdateCropRequest $request, Crop $crop)
+    {
+        Gate::authorize('update', $crop);
+
+        $updatedCrop = $this->cropService->updateCrop($crop, $request->validated());
+
+        return ApiResponse::success('Crop updated successfully.', $this->formatCrop($updatedCrop->load(['seed', 'coordinator'])));
     }
 
     /**
@@ -77,8 +103,8 @@ class CropController extends Controller
         return [
             'id' => $crop->id,
             'field_id' => $crop->field_id,
-            'planting_date' => $crop->planting_date->toDateString(),
-            'seed_quantity' => $crop->seed_quantity,
+            'planting_date' => $crop->planting_date,
+            'seed_quantity' => (float) $crop->seed_quantity,
             'seed' => $crop->relationLoaded('seed') ? [
                 'id' => $crop->seed->id,
                 'name' => $crop->seed->name,

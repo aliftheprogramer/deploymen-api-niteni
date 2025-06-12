@@ -15,6 +15,14 @@ class CropPolicy
     {
         return $user->id === $crop->field->user_id;
     }
+    
+    /**
+     * Menentukan apakah user bisa memperbarui crop.
+     */
+    public function update(User $user, Crop $crop): bool
+    {
+        return $user->id === $crop->field->user_id;
+    }
 
     /**
      * Menentukan apakah user bisa menghapus crop.

@@ -21,11 +21,6 @@ class HarvestService
         return $this->harvestRepository->getForCropPaginated($crop, $perPage);
     }
 
-    public function getHarvestById(int $id): ?Harvest
-    {
-        return $this->harvestRepository->findById($id);
-    }
-
     public function createHarvest(Crop $crop, array $data): Harvest
     {
         // Load relasi yang diperlukan untuk membuat snapshot
@@ -55,8 +50,6 @@ class HarvestService
 
     public function updateHarvest(Harvest $harvest, array $data): Harvest
     {
-        // Umumnya, catatan panen bersifat immutable.
-        // Update di sini hanya untuk kuantitas, unit, atau tanggal.
         return $this->harvestRepository->update($harvest, $data);
     }
 

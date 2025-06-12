@@ -17,19 +17,20 @@ class CropRepository
     }
 
     /**
-     * Mencari crop berdasarkan ID.
-     */
-    public function findById(int $id): ?Crop
-    {
-        return Crop::with(['field', 'seed', 'coordinator'])->find($id);
-    }
-
-    /**
      * Membuat data crop baru.
      */
     public function create(array $data): Crop
     {
         return Crop::create($data);
+    }
+
+    /**
+     * Memperbarui data crop yang ada.
+     */
+    public function update(Crop $crop, array $data): Crop
+    {
+        $crop->update($data);
+        return $crop;
     }
     
     /**

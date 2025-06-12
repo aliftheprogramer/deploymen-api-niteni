@@ -21,6 +21,9 @@ class FieldController extends Controller
         $this->fieldService = $fieldService;
     }
 
+    /**
+     * Menampilkan daftar lahan (fields) milik user yang sedang login.
+     */
     public function index(Request $request)
     {
         $perPage = $request->get('per_page', 15);
@@ -41,6 +44,9 @@ class FieldController extends Controller
         ]);
     }
 
+    /**
+     * Menyimpan field baru.
+     */
     public function store(StoreFieldRequest $request)
     {
         $data = $request->validated();
@@ -51,55 +57,47 @@ class FieldController extends Controller
         return ApiResponse::created($this->formatField($field->load('user')), 'Field created successfully.');
     }
 
-    public function show($id)
+    /**
+     * Menampilkan detail satu field beserta semua relasinya.
+     */
+    public function show(Field $field)
     {
-        $field = $this->fieldService->getFieldById($id);
+        Gate::authorize('view', $field);
 
-        if (!$field) {
-            return ApiResponse::notFound('Field not found.');
-        }
+        $field->load([
+            'user',
+            'crops.seed',
+            'crops.coordinator',
+            'crops.harvests',
+            'crops.cropNutrients.nutrient' 
+        ]);
 
-        if (Gate::denies('view', $field)) {
-            return ApiResponse::forbidden('You are not authorized to view this field.');
-        }
-
-        return ApiResponse::success('Field retrieved successfully.', $this->formatField($field));
+        return ApiResponse::success('Field detail retrieved successfully.', $this->formatField($field));
     }
 
-    public function update(UpdateFieldRequest $request, $id)
+    /**
+     * Memperbarui data field.
+     */
+    public function update(UpdateFieldRequest $request, Field $field)
     {
-        $field = $this->fieldService->getFieldById($id);
-
-        if (!$field) {
-            return ApiResponse::notFound('Field not found.');
-        }
-
-        if (Gate::denies('update', $field)) {
-            return ApiResponse::forbidden('You are not authorized to update this field.');
-        }
+        Gate::authorize('update', $field);
         
         $updatedField = $this->fieldService->updateField($field, $request->validated());
         
         return ApiResponse::success('Field updated successfully.', $this->formatField($updatedField));
     }
 
-    public function destroy($id)
+    /**
+     * Menghapus field.
+     */
+    public function destroy(Field $field)
     {
-        $field = $this->fieldService->getFieldById($id);
-
-        if (!$field) {
-            return ApiResponse::notFound('Field not found.');
-        }
-
-        if (Gate::denies('delete', $field)) {
-            return ApiResponse::forbidden('You are not authorized to delete this field.');
-        }
+        Gate::authorize('delete', $field);
 
         $this->fieldService->deleteField($field);
-
+        
         return ApiResponse::success('Field deleted successfully.');
     }
-
 
     /**
      * Helper untuk memformat output Field.
@@ -109,16 +107,43 @@ class FieldController extends Controller
         return [
             'id' => $field->id,
             'name' => $field->name,
-            'land_area' => $field->land_area,
+            'land_area' => (float) $field->land_area,
             'picture_url' => $field->picture ? Storage::url($field->picture) : null,
-            'sub_village' => $field->sub_village,
-            'village' => $field->village,
-            'district' => $field->district,
-            'latitude' => $field->latitude,
-            'longitude' => $field->longitude,
+            'address' => [
+                'sub_village' => $field->sub_village,
+                'village' => $field->village,
+                'district' => $field->district,
+            ],
+            'coordinates' => [
+                'latitude' => $field->latitude,
+                'longitude' => $field->longitude,
+            ],
             'soil_type' => $field->soil_type,
             'created_at' => $field->created_at->toDateTimeString(),
             'updated_at' => $field->updated_at->toDateTimeString(),
+            
+            // PERUBAHAN: Menambahkan data tanaman (crops) dan relasinya
+            'crops' => $field->relationLoaded('crops') ? $field->crops->map(function ($crop) {
+                return [
+                    'id' => $crop->id,
+                    'planting_date' => optional($crop->planting_date)->toDateString(),
+                    'seed' => [
+                        'name' => $crop->seed?->name,
+                        'variety' => $crop->seed?->variety,
+                    ],
+                    'coordinator_name' => $crop->coordinator?->name,
+                    // Data nutrien yang digunakan ditambahkan di sini
+                    'nutrients_used' => $crop->relationLoaded('cropNutrients') ? $crop->cropNutrients->map(function ($cropNutrient) {
+                        return [
+                            'application_date' => $cropNutrient->application_date,
+                            'name' => $cropNutrient->nutrient?->name,
+                            'category' => $cropNutrient->nutrient?->category,
+                            'quantity' => (float) $cropNutrient->quantity,
+                            'unit' => $cropNutrient->unit,
+                        ];
+                    }) : null,
+                ];
+            }) : null, // Kembalikan null atau [] jika relasi tidak di-load
         ];
     }
 }

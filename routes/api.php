@@ -23,13 +23,6 @@ Route::prefix('auth')->group(function () {
 
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Fields
-    Route::get('/fields', [FieldController::class, 'index']);
-    Route::post('/fields', [FieldController::class, 'store']);
-    Route::get('/fields/{id}', [FieldController::class, 'show'])->where('id', '[0-9]+');
-    Route::put('/fields/{id}', [FieldController::class, 'update'])->where('id', '[0-9]+');
-    Route::delete('/fields/{id}', [FieldController::class, 'destroy'])->where('id', '[0-9]+');
-
     // Harvests
     Route::get('/crops/{crop}/harvests', [HarvestController::class, 'index']);
     Route::post('/crops/{crop}/harvests', [HarvestController::class, 'store']);
@@ -41,5 +34,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/fields/{field}/crops', [CropController::class, 'index']);
     Route::post('/fields/{field}/crops', [CropController::class, 'store']);
     Route::get('/crops/{crop}', [CropController::class, 'show']);
+    Route::put('/crops/{crop}', [CropController::class, 'update']);
     Route::delete('/crops/{crop}', [CropController::class, 'destroy']);
+
+    // Fields
+    Route::get('/fields', [FieldController::class, 'index']);
+    Route::post('/fields', [FieldController::class, 'store']);
+    Route::get('/fields/{field}', [FieldController::class, 'show'])->where('id', '[0-9]+');
+    // Gunakan POST untuk update agar bisa menangani multipart/form-data (gambar)
+    Route::post('/fields/{field}', [FieldController::class, 'update'])->where('id', '[0-9]+');
+    Route::delete('/fields/{field}', [FieldController::class, 'destroy'])->where('id', '[0-9]+');
 });

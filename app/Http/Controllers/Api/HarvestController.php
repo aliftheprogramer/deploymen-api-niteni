@@ -9,7 +9,7 @@ use App\Helpers\ApiResponse;
 use App\Models\Crop;
 use App\Models\Harvest;
 use App\Http\Requests\StoreHarvestRequest;
-use App\Http\Requests\UpdateHarvestRequest; // <-- Impor request baru
+use App\Http\Requests\UpdateHarvestRequest;
 use Illuminate\Support\Facades\Gate;
 
 class HarvestController extends Controller
@@ -58,9 +58,6 @@ class HarvestController extends Controller
         return ApiResponse::success('Harvest record retrieved successfully.', $this->formatHarvest($harvest));
     }
 
-    /**
-     * Memperbarui data panen.
-     */
     public function update(UpdateHarvestRequest $request, Harvest $harvest)
     {
         Gate::authorize('update', $harvest);
@@ -70,9 +67,6 @@ class HarvestController extends Controller
         return ApiResponse::success('Harvest record updated successfully.', $this->formatHarvest($updatedHarvest));
     }
 
-    /**
-     * Menghapus data panen.
-     */
     public function destroy(Harvest $harvest)
     {
         Gate::authorize('delete', $harvest);

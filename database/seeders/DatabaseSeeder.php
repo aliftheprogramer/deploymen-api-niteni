@@ -12,9 +12,10 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             SeedSeeder::class,
             FieldSeeder::class,
-            // NutrientSeeder::class,
-            // CropSeeder::class,
-            // CropNutrientSeeder::class
+            CropSeeder::class,
+            HarvestSeeder::class,
+            NutrientSeeder::class,
+            CropNutrientSeeder::class,
         ]);
     }
 }
