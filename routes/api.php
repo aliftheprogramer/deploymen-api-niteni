@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FieldController; 
 use App\Http\Controllers\Api\HarvestController; 
+use App\Http\Controllers\Api\CropController; 
 use App\Models\User;
 
 Route::prefix('auth')->group(function () {
@@ -35,4 +36,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/harvests/{harvest}', [HarvestController::class, 'show']);
     Route::put('/harvests/{harvest}', [HarvestController::class, 'update']);
     Route::delete('/harvests/{harvest}', [HarvestController::class, 'destroy']);
+
+    // Crops
+    Route::get('/fields/{field}/crops', [CropController::class, 'index']);
+    Route::post('/fields/{field}/crops', [CropController::class, 'store']);
+    Route::get('/crops/{crop}', [CropController::class, 'show']);
+    Route::delete('/crops/{crop}', [CropController::class, 'destroy']);
 });
