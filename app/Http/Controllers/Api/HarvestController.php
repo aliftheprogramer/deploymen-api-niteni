@@ -68,7 +68,7 @@ class HarvestController extends Controller
 
     public function store(StoreHarvestRequest $request, Crop $crop)
     {
-        // Gate::authorize('create', $crop);
+        Gate::authorize('create', [Harvest::class, $crop]);
 
         $harvest = $this->harvestService->createHarvest($crop, $request->validated());
 
