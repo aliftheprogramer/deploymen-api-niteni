@@ -42,7 +42,7 @@ class Crop extends Model
      */
     public function field(): BelongsTo
     {
-        return $this->belongsTo(Field::class);
+        return $this->belongsTo(Field::class, 'field_id', 'id');
     }
 
     /**
@@ -50,7 +50,7 @@ class Crop extends Model
      */
     public function seed(): BelongsTo
     {
-        return $this->belongsTo(Seed::class);
+        return $this->belongsTo(Seed::class, 'seed_id', 'id');
     }
 
     /**
@@ -58,7 +58,7 @@ class Crop extends Model
      */
     public function coordinator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'field_coordinator_id');
+        return $this->belongsTo(User::class, 'field_coordinator_id', 'id');
     }
 
     /**

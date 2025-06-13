@@ -114,7 +114,7 @@ class CropController extends Controller
                 'id' => $crop->coordinator->id,
                 'name' => $crop->coordinator->name,
             ] : null,
-            'created_at' => $crop->created_at->toDateTimeString(),
+            'created_at' => $crop->created_at,
         ];
     }
 }
