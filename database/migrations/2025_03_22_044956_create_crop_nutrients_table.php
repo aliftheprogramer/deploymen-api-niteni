@@ -17,7 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('nutrient_id');
             $table->date('application_date');
             $table->decimal('quantity', 10, 2);
-            $table->enum('unit', ['kg', 'g', 'L', 'mL', 'ton', 'sachet']);
+            $table->enum('unit', ['kg', 'g', 'L', 'mL', 'ton']);
             
             // --- Kolom Snapshot untuk menjaga integritas data historis ---
             $table->string('nutrient_name_snapshot');

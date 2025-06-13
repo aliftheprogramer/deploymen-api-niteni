@@ -13,6 +13,8 @@ use App\Models\CropNutrient;
 use App\Policies\CropNutrientPolicy;
 use App\Models\Nutrient;
 use App\Policies\NutrientPolicy;
+use App\Models\Seed;
+use App\Policies\SeedPolicy;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -21,7 +23,8 @@ class AuthServiceProvider extends ServiceProvider
         Harvest::class => HarvestPolicy::class,
         Crop::class => CropPolicy::class,
         CropNutrient::class => CropNutrientPolicy::class,
-        Nutrient::class => NutrientPolicy::class, 
+        Nutrient::class => NutrientPolicy::class,
+        Seed::class => SeedPolicy::class, 
     ];
 
     public function boot(): void

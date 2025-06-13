@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('crops', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('field_id');
+            $table->unsignedBigInteger('field_id')->nullable();
             $table->unsignedBigInteger('seed_id');
             $table->unsignedBigInteger('field_coordinator_id')->nullable();
             $table->date('planting_date');

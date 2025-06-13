@@ -24,6 +24,7 @@ class FieldController extends Controller
 
     public function index(Request $request)
     {
+        logger($request);
         $perPage = $request->get('per_page', 15);
         $fieldsPaginator = $this->fieldService->getAllFields($perPage);
         
@@ -142,7 +143,7 @@ class FieldController extends Controller
 
         $formatNutrient = function ($cropNutrient) {
             return [
-                'application_date' => optional($cropNutrient->application_date)->toDateString(),
+                'application_date' => $cropNutrient->application_date,
                 'name' => $cropNutrient->nutrient?->name,
                 'category' => $cropNutrient->nutrient?->category,
                 'quantity' => (float) $cropNutrient->quantity,
@@ -161,7 +162,7 @@ class FieldController extends Controller
 
         return [
             'id' => $crop->id,
-            'planting_date' => optional($crop->planting_date)->toDateString(),
+            'planting_date' => $crop->planting_date,
             'seed' => [
                 'name' => $crop->seed?->name,
                 'variety' => $crop->seed?->variety,
