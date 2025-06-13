@@ -74,7 +74,7 @@ class SeedController extends Controller
             'brand' => $seed->brand,
             'variety' => $seed->variety,
             'stock' => (float) $seed->stock,
-            'unit' => $seed->unit,
+            'unit' => $seed->unit->symbol,
             'price' => (float) $seed->price,
             'created_at' => $seed->created_at,
         ];

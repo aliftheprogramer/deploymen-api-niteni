@@ -25,54 +25,59 @@ class CropSeeder extends Seeder
         $coordinator = User::where('role', User::ROLE_ADMIN)->first();
 
         // Pastikan data master ada sebelum melanjutkan
-        if ($fields->count() < 4 || $seeds->count() < 2 || !$coordinator) {
-            $this->command->warn('Data master (Field, Seed, atau Admin) tidak ditemukan. Harap jalankan seeder yang lain terlebih dahulu.');
+        if ($fields->isEmpty() || $seeds->isEmpty() || !$coordinator) {
+            $this->command->warn('Master data (Field, Seed, or Admin) not found. Please run other seeders first.');
             return;
         }
 
+        // Ambil beberapa data master secara acak atau berurutan untuk dipasangkan
+        $field1 = $fields->get(0);
+        $field2 = $fields->get(1);
+        $field3 = $fields->get(2);
+
+        $seedPadi = $seeds->firstWhere('name', 'Padi Sawah');
+        $seedJagung = $seeds->firstWhere('name', 'Jagung Hibrida');
+        $seedCabai = $seeds->firstWhere('name', 'Cabai Keriting');
+
         // Data Penanaman (Crops)
-        $crops = [
-            [
-                'field_id' => $fields->firstWhere('name', 'Sawah Dekat Sungai')->id,
-                'seed_id' => $seeds->firstWhere('variety', 'Ciherang')->id,
+        $cropsData = [];
+
+        // Buat data hanya jika field dan seed yang dibutuhkan ada
+        if ($field1 && $seedPadi) {
+            $cropsData[] = [
+                'field_id' => $field1->id,
+                'seed_id' => $seedPadi->id,
                 'field_coordinator_id' => $coordinator->id,
                 'planting_date' => '2025-03-01',
                 'seed_quantity' => 20.5,
-            ],
-            [
-                'field_id' => $fields->firstWhere('name', 'Kebun Jagung Lereng')->id,
-                'seed_id' => $seeds->firstWhere('variety', 'P32 Singa')->id,
+            ];
+        }
+
+        if ($field2 && $seedJagung) {
+            $cropsData[] = [
+                'field_id' => $field2->id,
+                'seed_id' => $seedJagung->id,
                 'field_coordinator_id' => $coordinator->id,
                 'planting_date' => '2025-04-15',
                 'seed_quantity' => 15.0,
-            ],
-            [
-                'field_id' => $fields->firstWhere('name', 'Lahan Cabai')->id,
-                'seed_id' => $seeds->firstWhere('variety', 'Lado F1')->id,
+            ];
+        }
+        
+        if ($field3 && $seedCabai) {
+            $cropsData[] = [
+                'field_id' => $field3->id,
+                'seed_id' => $seedCabai->id,
                 'field_coordinator_id' => null, // Contoh tanpa koordinator
                 'planting_date' => '2025-05-10',
                 'seed_quantity' => 5, // Misal 5 gram/pack
-            ],
-            [
-                'field_id' => $fields->firstWhere('name', 'Sawah Terasering')->id,
-                'seed_id' => $seeds->firstWhere('variety', 'IR 64')->id,
-                'field_coordinator_id' => $coordinator->id,
-                'planting_date' => '2025-03-20',
-                'seed_quantity' => 25.0,
-            ],
-             // Contoh penanaman kedua di lahan yang sama
-            [
-                'field_id' => $fields->firstWhere('name', 'Sawah Dekat Sungai')->id,
-                'seed_id' => $seeds->firstWhere('variety', 'IR 64')->id,
-                'field_coordinator_id' => $coordinator->id,
-                'planting_date' => '2024-11-05',
-                'seed_quantity' => 22.0,
-            ],
-        ];
+            ];
+        }
 
         // Looping untuk memasukkan data ke database
-        foreach ($crops as $crop) {
+        foreach ($cropsData as $crop) {
             Crop::create($crop);
         }
+        
+        $this->command->info(count($cropsData) . ' crop records have been created.');
     }
 }

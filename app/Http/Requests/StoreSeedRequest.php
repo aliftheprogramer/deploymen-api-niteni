@@ -20,7 +20,7 @@ class StoreSeedRequest extends FormRequest
             'brand' => 'nullable|string|max:100',
             'variety' => 'nullable|string|max:100',
             'stock' => 'required|numeric|min:0',
-            'unit' => ['required', Rule::in(Seed::WEIGHT_UNITS)],
+            'unit_id' => 'required|exists:units,id',
             'price' => 'required|numeric|min:0',
         ];
     }

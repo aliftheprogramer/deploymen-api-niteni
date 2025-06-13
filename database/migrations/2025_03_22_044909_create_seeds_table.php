@@ -17,10 +17,12 @@ return new class extends Migration
             $table->string('name');
             $table->string('brand')->nullable();
             $table->string('variety')->nullable();
+            $table->unsignedBigInteger('unit_id'); 
             $table->decimal('stock', 10, 2)->nullable();
-            $table->enum('unit', Seed::WEIGHT_UNITS);
             $table->decimal('price', 12, 2)->comment('Harga per unit');
             $table->timestamps();
+
+            $table->foreign('unit_id')->references('id')->on('units'); 
         });
     }
 

@@ -4,25 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Seed extends Model
 {
     use HasFactory;
     
-    // --- Definisi Konstanta untuk Unit Berat ---
-    public const UNIT_KG = 'kg';
-    public const UNIT_G = 'g';
-    public const UNIT_TON = 'ton';
-    public const UNIT_QUINTAL = 'quintal';
-
-    public const WEIGHT_UNITS = [
-        self::UNIT_KG,
-        self::UNIT_G,
-        self::UNIT_TON,
-        self::UNIT_QUINTAL,
-    ];
-    // --- Akhir Definisi Konstanta ---
-
     /**
      * The attributes that are mass assignable.
      *
@@ -33,7 +20,7 @@ class Seed extends Model
         'brand',
         'variety',
         'stock',
-        'unit',
+        'unit_id',
         'price',
     ];
 
@@ -48,5 +35,13 @@ class Seed extends Model
             'stock' => 'decimal:2',
             'price' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Mendapatkan unit untuk benih ini.
+     */
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
     }
 }
