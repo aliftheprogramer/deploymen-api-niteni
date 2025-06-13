@@ -3,12 +3,10 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\Models\Harvest; // Impor model untuk mengakses konstanta
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('harvests', function (Blueprint $table) {
@@ -18,7 +16,7 @@ return new class extends Migration
             $table->decimal('quantity', 10, 2);
             $table->string('unit');
             
-            // --- Kolom Snapshot untuk menjaga integritas data historis ---
+            // --- Kolom Snapshot ---
             $table->string('field_name_snapshot');
             $table->string('soil_type_snapshot')->nullable();
             $table->string('latitude_snapshot')->nullable();
@@ -30,7 +28,11 @@ return new class extends Migration
             $table->string('seed_name_snapshot');
             $table->string('seed_variety_snapshot')->nullable();
             $table->string('coordinator_name_snapshot')->nullable();
-            $table->decimal('yield', 10, 4)->comment('Hasil panen per meter persegi (quantity/land_area)');
+            $table->decimal('yield', 10, 4)->comment('Hasil panen per meter persegi');
+            
+            // --- Kolom Baru untuk Status Harapan ---
+            $table->enum('expectation_status', Harvest::EXPECTATION_STATUSES)->comment('Status harapan hasil panen');
+            $table->text('notes')->nullable()->comment('Catatan dari petani terkait hasil panen');
             
             $table->timestamps();
 
@@ -38,9 +40,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('harvests');

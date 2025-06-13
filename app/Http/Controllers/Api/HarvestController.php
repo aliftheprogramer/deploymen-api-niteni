@@ -99,9 +99,6 @@ class HarvestController extends Controller
         return ApiResponse::success('Harvest record deleted successfully.');
     }
 
-    /**
-     * Helper untuk format daftar riwayat panen (lebih ringkas).
-     */
     private function formatHarvestSummary(Harvest $harvest): array
     {
         return [
@@ -109,16 +106,14 @@ class HarvestController extends Controller
             'harvest_date' => $harvest->harvest_date,
             'quantity' => $harvest->quantity,
             'unit' => $harvest->unit,
-            'yield' => $harvest->yield, // <-- Ditambahkan
+            'yield' => $harvest->yield,
+            'expectation_status' => $harvest->expectation_status, 
             'seed_name' => $harvest->seed_name_snapshot,
             'variety' => $harvest->seed_variety_snapshot,
             'field_name' => $harvest->field_name_snapshot,
         ];
     }
     
-    /**
-     * Helper untuk format detail satu panen (lebih lengkap).
-     */
     private function formatHarvestDetail(Harvest $harvest): array
     {
         return [
@@ -127,7 +122,9 @@ class HarvestController extends Controller
             'harvest_date' => $harvest->harvest_date,
             'quantity' => $harvest->quantity,
             'unit' => $harvest->unit,
-            'yield_per_meter_square' => $harvest->yield, // <-- Ditambahkan
+            'yield_per_meter_square' => $harvest->yield,
+            'expectation_status' => $harvest->expectation_status, 
+            'notes' => $harvest->notes,                          
             'snapshot_details' => [
                 'field_name' => $harvest->field_name_snapshot,
                 'soil_type' => $harvest->soil_type_snapshot,

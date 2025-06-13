@@ -14,10 +14,10 @@ class HarvestSeeder extends Seeder
      */
     public function run(): void
     {
-        // Kosongkan tabel sebelum mengisi untuk menghindari duplikasi
+        // Kosongkan tabel sebelum mengisi
         DB::table('harvests')->truncate();
 
-        // Ambil data crops yang ada, beserta relasinya untuk snapshot
+        // Ambil semua data crops yang ada, beserta relasinya untuk snapshot
         $crops = Crop::with(['field', 'seed', 'coordinator'])->get();
 
         if ($crops->isEmpty()) {
@@ -25,101 +25,66 @@ class HarvestSeeder extends Seeder
             return;
         }
 
-        // --- Contoh Data Panen ---
-
-        // 1. Panen untuk "Sawah Dekat Sungai" (Padi Ciherang)
-        $padiCiherangCrop = $crops->first(function ($crop) {
-            return $crop->field->name === 'Sawah Dekat Sungai' && $crop->seed->variety === 'Ciherang';
-        });
-
-        if ($padiCiherangCrop) {
-            $quantity = 5200; // dalam kg
-            $landArea = (float) $padiCiherangCrop->field->land_area;
-            
-            Harvest::create([
-                'crop_id' => $padiCiherangCrop->id,
-                'harvest_date' => '2025-06-15',
-                'quantity' => $quantity,
-                'unit' => 'kg',
-                'yield' => ($landArea > 0) ? ($quantity / $landArea) : 0,
-                
-                // Data Snapshot
-                'field_name_snapshot' => $padiCiherangCrop->field->name,
-                'soil_type_snapshot' => $padiCiherangCrop->field->soil_type,
-                'latitude_snapshot' => $padiCiherangCrop->field->latitude,
-                'longitude_snapshot' => $padiCiherangCrop->field->longitude,
-                'sub_village_snapshot' => $padiCiherangCrop->field->sub_village,
-                'village_snapshot' => $padiCiherangCrop->field->village,
-                'district_snapshot' => $padiCiherangCrop->field->district,
-                'field_land_area_snapshot' => $landArea,
-                'seed_name_snapshot' => $padiCiherangCrop->seed->name,
-                'seed_variety_snapshot' => $padiCiherangCrop->seed->variety,
-                'coordinator_name_snapshot' => $padiCiherangCrop->coordinator?->name,
-            ]);
-        }
-
-        // 2. Panen untuk "Kebun Jagung Lereng"
-        $jagungCrop = $crops->firstWhere('field.name', 'Kebun Jagung Lereng');
-        if ($jagungCrop) {
-            $quantity = 3500; // dalam kg
-            $landArea = (float) $jagungCrop->field->land_area;
-
-            Harvest::create([
-                'crop_id' => $jagungCrop->id,
-                'harvest_date' => '2025-07-20',
-                'quantity' => $quantity,
-                'unit' => 'kg',
-                'yield' => ($landArea > 0) ? ($quantity / $landArea) : 0,
-
-                // Data Snapshot
-                'field_name_snapshot' => $jagungCrop->field->name,
-                'soil_type_snapshot' => $jagungCrop->field->soil_type,
-                'latitude_snapshot' => $jagungCrop->field->latitude,
-                'longitude_snapshot' => $jagungCrop->field->longitude,
-                'sub_village_snapshot' => $jagungCrop->field->sub_village,
-                'village_snapshot' => $jagungCrop->field->village,
-                'district_snapshot' => $jagungCrop->field->district,
-                'field_land_area_snapshot' => $landArea,
-                'seed_name_snapshot' => $jagungCrop->seed->name,
-                'seed_variety_snapshot' => $jagungCrop->seed->variety,
-                'coordinator_name_snapshot' => $jagungCrop->coordinator?->name,
-            ]);
-        }
-        
-        // 3. Panen untuk "Lahan Cabai" (Panen beberapa kali)
-        $cabaiCrop = $crops->firstWhere('field.name', 'Lahan Cabai');
-        if ($cabaiCrop) {
-            $harvests = [
-                ['date' => '2025-07-25', 'qty' => 50.5],
-                ['date' => '2025-08-01', 'qty' => 75.0],
-                ['date' => '2025-08-08', 'qty' => 62.2],
-            ];
-
-            foreach ($harvests as $harvestData) {
-                $quantity = $harvestData['qty'];
-                $landArea = (float) $cabaiCrop->field->land_area;
-
-                Harvest::create([
-                    'crop_id' => $cabaiCrop->id,
-                    'harvest_date' => $harvestData['date'],
-                    'quantity' => $quantity,
-                    'unit' => 'kg',
-                    'yield' => ($landArea > 0) ? ($quantity / $landArea) : 0,
-
-                    // Data Snapshot
-                    'field_name_snapshot' => $cabaiCrop->field->name,
-                    'soil_type_snapshot' => $cabaiCrop->field->soil_type,
-                    'latitude_snapshot' => $cabaiCrop->field->latitude,
-                    'longitude_snapshot' => $cabaiCrop->field->longitude,
-                    'sub_village_snapshot' => $cabaiCrop->field->sub_village,
-                    'village_snapshot' => $cabaiCrop->field->village,
-                    'district_snapshot' => $cabaiCrop->field->district,
-                    'field_land_area_snapshot' => $landArea,
-                    'seed_name_snapshot' => $cabaiCrop->seed->name,
-                    'seed_variety_snapshot' => $cabaiCrop->seed->variety,
-                    'coordinator_name_snapshot' => $cabaiCrop->coordinator?->name,
-                ]);
+        foreach ($crops as $crop) {
+            // Logika untuk panen cabai (bisa dipanen berkali-kali)
+            if (str_contains(strtolower($crop->seed->name), 'cabai')) {
+                // Buat 3 catatan panen untuk cabai
+                for ($i = 1; $i <= 3; $i++) {
+                    $quantity = rand(40, 80) + (rand(0, 99) / 100); // Kuantitas acak antara 40-80 kg
+                    $this->createHarvestRecord($crop, [
+                        'harvest_date' => now()->subDays(90 - ($i * 7)), // Panen setiap 7 hari
+                        'quantity' => $quantity,
+                        'unit' => 'kg',
+                        'expectation_status' => ($quantity > 55) ? Harvest::EXPECTATION_MET : Harvest::EXPECTATION_NOT_MET,
+                        'notes' => ($quantity > 55) ? 'Hasil panen ke-'.$i.' bagus.' : 'Hasil panen ke-'.$i.' sedikit menurun.',
+                    ]);
+                }
+            } 
+            // Logika untuk tanaman lain (diasumsikan panen sekali)
+            else {
+                // Hanya buat catatan panen jika tanaman bukan "Lahan Uji Coba Aktif"
+                if ($crop->field->name !== 'Lahan Uji Coba Aktif') {
+                    $quantity = rand(2000, 5000); // Kuantitas acak antara 2-5 ton
+                    $this->createHarvestRecord($crop, [
+                        'harvest_date' => now()->subDays(rand(15, 30)), // Panen antara 15-30 hari yang lalu
+                        'quantity' => $quantity,
+                        'unit' => 'kg',
+                        'expectation_status' => Harvest::EXPECTATION_MET,
+                        'notes' => 'Panen berhasil dengan hasil yang memuaskan.',
+                    ]);
+                }
             }
         }
+    }
+
+    /**
+     * Helper untuk membuat satu record panen beserta snapshot dan yield.
+     *
+     * @param Crop $crop
+     * @param array $data
+     * @return void
+     */
+    private function createHarvestRecord(Crop $crop, array $data): void
+    {
+        $landArea = (float) $crop->field->land_area;
+        $quantity = (float) $data['quantity'];
+        $yield = ($landArea > 0) ? ($quantity / $landArea) : 0;
+
+        Harvest::create(array_merge($data, [
+            'crop_id' => $crop->id,
+            'yield' => $yield,
+            // --- Data Snapshot ---
+            'field_name_snapshot' => $crop->field->name,
+            'soil_type_snapshot' => $crop->field->soil_type,
+            'latitude_snapshot' => $crop->field->latitude,
+            'longitude_snapshot' => $crop->field->longitude,
+            'sub_village_snapshot' => $crop->field->sub_village,
+            'village_snapshot' => $crop->field->village,
+            'district_snapshot' => $crop->field->district,
+            'field_land_area_snapshot' => $landArea,
+            'seed_name_snapshot' => $crop->seed->name,
+            'seed_variety_snapshot' => $crop->seed->variety,
+            'coordinator_name_snapshot' => $crop->coordinator?->name,
+        ]));
     }
 }

@@ -10,6 +10,15 @@ class Harvest extends Model
 {
     use HasFactory;
 
+    // --- Definisi Konstanta untuk Status Harapan ---
+    public const EXPECTATION_MET = 'met';
+    public const EXPECTATION_NOT_MET = 'not_met';
+
+    public const EXPECTATION_STATUSES = [
+        self::EXPECTATION_MET,
+        self::EXPECTATION_NOT_MET,
+    ];
+
     protected $fillable = [
         'crop_id',
         'harvest_date',
@@ -26,7 +35,9 @@ class Harvest extends Model
         'seed_name_snapshot',
         'seed_variety_snapshot',
         'coordinator_name_snapshot',
-        'yield', 
+        'yield',
+        'expectation_status', 
+        'notes',              
     ];
 
     protected function casts(): array
