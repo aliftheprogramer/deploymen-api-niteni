@@ -14,7 +14,7 @@ COPY . .
 RUN rm -f bootstrap/cache/*.php
 
 # 5. Buat autoloader yang sudah dioptimalkan untuk produksi
-RUN composer dump-autoload --no-dev --optimize
+# RUN composer dump-autoload --no-dev --optimize
 
 # --- STAGE 2: Production Stage ---
 # Image production yang bersih dan teroptimasi.

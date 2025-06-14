@@ -46,6 +46,12 @@ jobs:
         with:
           path: ./deployment_package
 
+      # Langkah 2: Setup PHP dengan versi yang sesuai
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2' # Sesuaikan dengan versi PHP Anda
+
       - name: Place .env file
         shell: sh
         env:
@@ -53,6 +59,14 @@ jobs:
         run: |
           echo "::debug:: Placing .env file into ./deployment_package/.env"
           echo "$ENV_FILE" | base64 -d > ./deployment_package/.env
+
+      - name: Caching
+        run: |
+          composer install --no-dev --optimize-autoloader # Install dependensi production
+          php artisan migrate --force # Jalankan migrasi (gunakan --force untuk production)
+          php artisan config:cache # Cache konfigurasi
+          php artisan route:cache # Cache rute
+          php artisan view:cache # Cache view
 
       - name: Make directory if not exist on VPS
         shell: sh
@@ -67,35 +81,25 @@ jobs:
       - name: Run or restart Docker container
         shell: bash
         env:
-          REMOTE_USER: 
+          REMOTE_USER: ${{ secrets.SSH_USERNAME }}
           REMOTE_HOST: ${{ secrets.SSH_HOST }}
+          REMOTE_APP_PATH: ${{ secrets.APP_DIR }}
+          CONTAINER_BASE_NAME: "poktani"
+          DOCKER_IMAGE_NAME: "poktani"
+          DOCKER_NETWORK_NAME: "npm_network"
         run: |
+          FULL_CONTAINER_NAME="${CONTAINER_BASE_NAME}-app"
           ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
           set -e
+          REMOTE_USER_ID=$(ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "id -u")
+          REMOTE_GROUP_ID=$(ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "id -g")
+
           echo '--- Executing on remote server ---'
 
           cd ${{ secrets.APP_DIR }}
 
-          # Decode secret base64 dan simpan ke file .env
-          echo "Creating environment file from base64 secret..."
-          echo "${{ secrets.ENV_FILE_BASE64 }}" | base64 --decode > .env
-
-          # Build ulang image dan jalankan container di background
-          echo "Building and starting containers..."
-          docker compose down -v
+          ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "
+          set -e
+          docker compose down
           docker compose -f docker-compose.prod.yml up --build -d
-
-          # Jalankan migrasi dan optimasi setelah container up
-          echo "Running database migrations..."
-          docker compose -f docker-compose.prod.yml exec -T app php artisan migrate --force
-
-          echo "Caching configuration..."
-          docker compose -f docker-compose.prod.yml exec -T app php artisan config:cache
-          docker compose -f docker-compose.prod.yml exec -T app php artisan route:cache
-
-          # Hapus image lama yang tidak terpakai untuk membersihkan server
-          echo "Pruning old docker images..."
-          docker image prune -af
-
-          echo "Deployment to ${{ github.ref_name }} finished successfully!"
           "
