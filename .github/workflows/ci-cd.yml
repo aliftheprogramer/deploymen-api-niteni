@@ -60,11 +60,10 @@ jobs:
           echo "::debug:: Placing .env file into ./deployment_package/.env"
           echo "$ENV_FILE" | base64 -d > ./deployment_package/.env
 
-      - name: Caching
+      - name: Install dependency
         run: |
           cd ./deployment_package
           composer install --no-dev --optimize-autoloader
-          php artisan migrate --force
 
 
       - name: Make directory if not exist on VPS
@@ -89,17 +88,17 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
           set -e
-          REMOTE_USER_ID=$(ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "id -u")
-          REMOTE_GROUP_ID=$(ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "id -g")
-
-          echo '--- Executing on remote server ---'
 
           cd ${{ secrets.APP_DIR }}
 
-          php artisan config:cache 
-          php artisan route:cache 
-          php artisan view:cache 
-
           docker compose down
           docker compose -f docker-compose.prod.yml up --build -d
+
+          # Jalankan migrasi dan optimasi setelah container up
+          echo ">>> Running database migrations..."
+          docker compose -f docker-compose.prod.yml exec -T app php artisan migrate --force
+
+          echo ">>> Caching configuration..."
+          docker compose -f docker-compose.prod.yml exec -T app php artisan config:cache
+          docker compose -f docker-compose.prod.yml exec -T app php artisan route:cache
           "
