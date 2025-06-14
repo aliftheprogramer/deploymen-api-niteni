@@ -62,7 +62,7 @@ jobs:
 
       - name: Caching
         run: |
-          cd ${{ secrets.APP_DIR }}
+          cd ./deployment_package
           composer install --no-dev --optimize-autoloader # Install dependensi production
           php artisan migrate --force # Jalankan migrasi (gunakan --force untuk production)
           php artisan config:cache # Cache konfigurasi
