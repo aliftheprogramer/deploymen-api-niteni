@@ -1,0 +1,45 @@
+FROM composer:2 as builder
+WORKDIR /app
+
+# 1. Salin hanya file composer untuk memanfaatkan cache Docker
+COPY composer.json composer.lock ./
+
+# 2. Install dependensi produksi tanpa menjalankan script apa pun
+RUN composer install --no-dev --no-interaction --no-scripts --prefer-dist
+
+# 3. Salin sisa kode aplikasi
+COPY . .
+
+# 4. Hapus cache lama sebelum membuat autoloader baru
+RUN rm -f bootstrap/cache/*.php
+
+# 5. Buat autoloader yang sudah dioptimalkan untuk produksi
+RUN composer dump-autoload --no-dev --optimize
+
+# --- STAGE 2: Production Stage ---
+# Image production yang bersih dan teroptimasi.
+FROM php:8.2-fpm-alpine
+
+WORKDIR /var/www/html
+
+# Install ekstensi PHP yang dibutuhkan saja
+RUN apk --no-cache add \
+    libzip-dev \
+    libpng-dev \
+    jpeg-dev \
+    freetype-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) gd zip pdo pdo_mysql
+
+# Salin seluruh aplikasi yang sudah siap dari build stage
+COPY --from=builder /app .
+
+# Atur kepemilikan file yang benar untuk production
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
+# Jalankan optimasi Laravel (sekarang seharusnya berhasil)
+RUN php artisan config:cache && \
+    php artisan route:cache && \
+    php artisan view:cache
+
+EXPOSE 9000

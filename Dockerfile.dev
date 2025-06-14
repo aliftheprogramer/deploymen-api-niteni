@@ -1,0 +1,47 @@
+FROM php:8.2-fpm
+
+# Set working directory
+WORKDIR /var/www/html
+
+# Menerima build arguments
+ARG USER_ID
+ARG GROUP_ID
+
+# Install dependensi sistem yang dibutuhkan
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    zip \
+    unzip
+
+# Mengubah UID dan GID www-data agar cocok dengan host user
+RUN usermod -u ${USER_ID} www-data && \
+    groupmod -g ${GROUP_ID} www-data
+
+# Install ekstensi PHP yang umum untuk Laravel
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Salin kode aplikasi (hanya untuk cache dependensi awal)
+COPY . .
+
+# PERBAIKAN: Ubah kepemilikan direktori SEBELUM menjalankan composer
+RUN chown -R www-data:www-data /var/www/html
+
+# Ganti user ke www-data
+USER www-data
+
+# Install dependensi PHP dengan Composer
+# Ini sekarang akan berjalan dengan sukses karena www-data memiliki direktori
+RUN composer install
+
+# Kembali ke user root jika diperlukan untuk perintah lain (opsional)
+USER root
+
+# Expose port untuk PHP-FPM
+EXPOSE 9000

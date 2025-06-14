@@ -1,0 +1,7 @@
+FROM nginx:1.19-alpine
+
+# Hapus konfigurasi default
+RUN rm /etc/nginx/conf.d/default.conf
+
+# Salin konfigurasi production
+COPY production.conf /etc/nginx/conf.d/default.conf
