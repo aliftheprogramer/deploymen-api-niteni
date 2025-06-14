@@ -89,7 +89,6 @@ jobs:
           DOCKER_IMAGE_NAME: "poktani"
           DOCKER_NETWORK_NAME: "npm_network"
         run: |
-          FULL_CONTAINER_NAME="${CONTAINER_BASE_NAME}-app"
           ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
           set -e
           REMOTE_USER_ID=$(ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "id -u")
@@ -98,9 +97,7 @@ jobs:
           echo '--- Executing on remote server ---'
 
           cd ${{ secrets.APP_DIR }}
-
-          ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "
-          set -e
+          
           docker compose down
           docker compose -f docker-compose.prod.yml up --build -d
           "
