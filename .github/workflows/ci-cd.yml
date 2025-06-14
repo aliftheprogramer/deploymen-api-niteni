@@ -1,7 +1,7 @@
 # Nama workflow yang akan muncul di tab Actions di GitHub
 name: Laravel Dynamic Deployment Pipeline
 
-# PERUBAHAN: Menentukan kapan workflow ini dijalankan
+# Kapan workflow ini dijalankan
 on:
   push:
     branches:
@@ -20,7 +20,7 @@ jobs:
     name: Deploy to ${{ github.ref_name }}
     runs-on: ubuntu-latest
     
-    # PERUBAHAN: Menentukan lingkungan secara dinamis berdasarkan nama branch
+    # Menentukan lingkungan secara dinamis berdasarkan nama branch
     environment:
       name: ${{ github.ref_name }}
 
@@ -33,8 +33,22 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
           script: |
+            # PERUBAHAN: Tentukan direktori aplikasi menggunakan secret
+            APP_DIR="${{ secrets.APP_DIR }}"
+
+            # Buat direktori jika belum ada
+            echo "Ensuring deployment directory exists at ${APP_DIR}..."
+            mkdir -p $APP_DIR
+
             # Masuk ke direktori aplikasi di server Anda
-            cd /home/dean/Dev/Projects/poktani-be
+            cd $APP_DIR
+
+            # Inisialisasi Git repo jika belum ada
+            if [ ! -d ".git" ]; then
+              echo "Initializing new Git repository..."
+              git init
+              git remote add origin https://github.com/${{ github.repository }}.git
+            fi
 
             # Pindah ke branch yang benar dan pastikan bersih
             echo "Checking out branch ${{ github.ref_name }}..."
