@@ -82,6 +82,7 @@ jobs:
 
           # Build ulang image dan jalankan container di background
           echo "Building and starting containers..."
+          docker compose down -v
           docker compose -f docker-compose.prod.yml up --build -d
 
           # Jalankan migrasi dan optimasi setelah container up
