@@ -21,8 +21,6 @@ services:
       dockerfile: Dockerfile.prod
     container_name: poktani-nginx-prod
     restart: unless-stopped
-    ports:
-      - "80:80"
     volumes:
       # PERUBAHAN: Menggunakan volume kode yang sama dengan 'app' dalam mode read-only
       - app_code:/var/www/html:ro
