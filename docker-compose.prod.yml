@@ -12,9 +12,7 @@ services:
       - app_code:/var/www/html
       - storage_volume:/var/www/html/storage
     env_file:
-      - ./.env.prod
-    networks:
-      - poktani-network
+      - ./.env
 
   #--- Layanan Web Server Nginx ---
   nginx:
@@ -31,8 +29,6 @@ services:
       - storage_volume:/var/www/html/storage:ro
     depends_on:
       - app
-    networks:
-      - poktani-network
 
   #--- Layanan Database MySQL ---
   db:
@@ -40,7 +36,7 @@ services:
     container_name: poktani-db-prod
     restart: unless-stopped
     env_file:
-      - ./.env.prod
+      - ./.env
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: ${DB_USERNAME}
@@ -48,13 +44,12 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
       - poktani-db-data-prod:/var/lib/mysql
-    networks:
-      - poktani-network
 
 #--- Jaringan Docker ---
 networks:
-  poktani-network:
-    driver: bridge
+  default:
+    external: true
+    name: npm_network
 
 #--- Volume untuk Persistence Data ---
 volumes:

@@ -1,0 +1,69 @@
+# Nama workflow yang akan muncul di tab Actions di GitHub
+name: Laravel Dynamic Deployment Pipeline
+
+# PERUBAHAN: Menentukan kapan workflow ini dijalankan
+on:
+  push:
+    branches:
+      - 'production/**'
+      - 'staging/**'
+  pull_request:
+    branches:
+      - 'production/**'
+      - 'staging/**'
+
+jobs:
+  #--------------------------------
+  # JOB: DEPLOYMENT KE SERVER
+  #--------------------------------
+  deploy:
+    name: Deploy to ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    
+    # PERUBAHAN: Menentukan lingkungan secara dinamis berdasarkan nama branch
+    environment:
+      name: ${{ github.ref_name }}
+
+    steps:
+      - name: Deploy to Server via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            # Masuk ke direktori aplikasi di server Anda
+            cd /home/dean/Dev/Projects/poktani-be
+
+            # Pindah ke branch yang benar dan pastikan bersih
+            echo "Checking out branch ${{ github.ref_name }}..."
+            git fetch origin
+            git checkout ${{ github.ref_name }}
+            git reset --hard origin/${{ github.ref_name }}
+
+            # Tarik perubahan terbaru dari branch
+            echo "Pulling latest code from branch ${{ github.ref_name }}..."
+            git pull origin ${{ github.ref_name }}
+
+            # Decode secret base64 dan simpan ke file .env
+            echo "Creating environment file from base64 secret..."
+            echo "${{ secrets.ENV_FILE_BASE64 }}" | base64 --decode > .env
+
+            # Build ulang image dan jalankan container di background
+            echo "Building and starting containers..."
+            docker compose -f docker-compose.prod.yml up --build -d
+
+            # Jalankan migrasi dan optimasi setelah container up
+            echo "Running database migrations..."
+            docker compose -f docker-compose.prod.yml exec -T app php artisan migrate --force
+
+            echo "Caching configuration..."
+            docker compose -f docker-compose.prod.yml exec -T app php artisan config:cache
+            docker compose -f docker-compose.prod.yml exec -T app php artisan route:cache
+
+            # Hapus image lama yang tidak terpakai untuk membersihkan server
+            echo "Pruning old docker images..."
+            docker image prune -af
+
+            echo "Deployment to ${{ github.ref_name }} finished successfully!"
