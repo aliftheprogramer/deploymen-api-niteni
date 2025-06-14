@@ -25,75 +25,91 @@ jobs:
       name: ${{ github.ref_name }}
 
     steps:
-      - name: Deploy to Server via SSH
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Setup SSH Agent
+        uses: webfactory/ssh-agent@v0.7.0
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          # PERBAIKAN: Menambahkan opsi untuk menonaktifkan pemeriksaan host key yang ketat
-          # dan memastikan skrip berhenti jika ada error.
-          script_stop: true
-          command_timeout: 20m
-          # Opsi di bawah ini akan diteruskan ke perintah ssh
-          # -o StrictHostKeyChecking=no akan secara otomatis menambahkan host baru
-          # ke known_hosts tanpa perlu konfirmasi interaktif.
-          options: "-o StrictHostKeyChecking=no"
-          script: |
-            # Keluar dari skrip jika ada perintah yang gagal
-            set -e
+            ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-            # Tentukan direktori aplikasi menggunakan secret
-            APP_DIR="${{ secrets.APP_DIR }}"
+      - name: Add Known Hosts
+        shell: sh
+        run: |
+            mkdir -p -m 700 ~/.ssh
+            ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+            chmod 644 ~/.ssh/known_hosts
 
-            # Buat direktori jika belum ada
-            echo "Ensuring deployment directory exists at ${APP_DIR}..."
-            mkdir -p $APP_DIR
+      - name: Create Deployment Package Directory
+        shell: sh
+        run: mkdir -p ./deployment_package
 
-            cd $APP_DIR
+      - name: Checkout Code for Direct Deploy
+        uses: actions/checkout@v4
+        with:
+          path: ./deployment_package
 
-            # Gunakan SSH URL untuk Git
-            GIT_SSH_URL="git@github.com:${{ github.repository }}.git"
+      - name: Place .env file
+        shell: sh
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE_BASE64 }}
+        run: |
+          echo "::debug:: Placing .env file into ./deployment_package/.env"
+          echo "$ENV_FILE" | base64 -d > ./deployment_package/.env
 
-            # Inisialisasi atau perbarui Git repo dengan URL SSH
-            if [ ! -d ".git" ]; then
-              echo "Initializing new Git repository..."
-              git init
-              git remote add origin $GIT_SSH_URL
-            else
-              echo "Setting remote URL to SSH..."
-              git remote set-url origin $GIT_SSH_URL
-            fi
+      - name: Make directory if not exist on VPS
+        shell: sh
+        run: |
+            ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }} "mkdir -p ${{ secrets.APP_DIR }}"
 
-            # Pindah ke branch yang benar dan pastikan bersih
-            echo "Checking out branch ${{ github.ref_name }}..."
-            git fetch origin
-            git checkout ${{ github.ref_name }}
-            git reset --hard origin/${{ github.ref_name }}
+      - name: Sync to VPS
+        shell: sh
+        run: |
+          if [ "${{ inputs.run-build-stage }}" = "true" ]; then
+            rsync -avz --delete ./deployment_package/ ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:${{ secrets.APP_DIR }}
+          else
+            rsync -avz ./deployment_package/ ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:${{ secrets.APP_DIR }}
+          fi
 
-            # Tarik perubahan terbaru dari branch
-            echo "Pulling latest code from branch ${{ github.ref_name }}..."
-            git pull origin ${{ github.ref_name }}
 
-            # Decode secret base64 dan simpan ke file .env
-            echo "Creating environment file from base64 secret..."
-            echo "${{ secrets.ENV_FILE_BASE64 }}" | base64 --decode > .env
+      - name: Run or restart Docker container
+        shell: bash
+        env:
+          REMOTE_USER: ${{ inputs.target-user }}
+          REMOTE_HOST: ${{ inputs.target-ip }}
+          REMOTE_APP_PATH: ${{ inputs.target-path }}
+          BRANCH_IDENTIFIER: ${{ inputs.branch-identifier }}
+          ENVIRONMENT_TYPE: ${{ inputs.environment-type }}
+          CONTAINER_BASE_NAME: ${{ inputs.app-name }}
+          DOCKER_IMAGE_NAME: "deanabdillah/kursiroda_be:latest"
+          DOCKER_NETWORK_NAME: "npm_networks"
+        run: |
+          FULL_CONTAINER_NAME="${CONTAINER_BASE_NAME}-${ENVIRONMENT_TYPE}-${BRANCH_IDENTIFIER}"
+          REMOTE_USER_ID=$(ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "id -u")
+          REMOTE_GROUP_ID=$(ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "id -g")
 
-            # Build ulang image dan jalankan container di background
-            echo "Building and starting containers..."
-            docker compose -f docker-compose.prod.yml up --build -d
+          ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "
+          set -e
+          echo '--- Executing on remote server ---'
 
-            # Jalankan migrasi dan optimasi setelah container up
-            echo "Running database migrations..."
-            docker compose -f docker-compose.prod.yml exec -T app php artisan migrate --force
+          cd $APP_DIR
 
-            echo "Caching configuration..."
-            docker compose -f docker-compose.prod.yml exec -T app php artisan config:cache
-            docker compose -f docker-compose.prod.yml exec -T app php artisan route:cache
+          # Decode secret base64 dan simpan ke file .env
+          echo "Creating environment file from base64 secret..."
+          echo "${{ secrets.ENV_FILE_BASE64 }}" | base64 --decode > .env
 
-            # Hapus image lama yang tidak terpakai untuk membersihkan server
-            echo "Pruning old docker images..."
-            docker image prune -af
+          # Build ulang image dan jalankan container di background
+          echo "Building and starting containers..."
+          docker compose -f docker-compose.prod.yml up --build -d
 
-            echo "Deployment to ${{ github.ref_name }} finished successfully!"
+          # Jalankan migrasi dan optimasi setelah container up
+          echo "Running database migrations..."
+          docker compose -f docker-compose.prod.yml exec -T app php artisan migrate --force
+
+          echo "Caching configuration..."
+          docker compose -f docker-compose.prod.yml exec -T app php artisan config:cache
+          docker compose -f docker-compose.prod.yml exec -T app php artisan route:cache
+
+          # Hapus image lama yang tidak terpakai untuk membersihkan server
+          echo "Pruning old docker images..."
+          docker image prune -af
+
+          echo "Deployment to ${{ github.ref_name }} finished successfully!"
+          "
