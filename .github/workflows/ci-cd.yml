@@ -62,34 +62,19 @@ jobs:
       - name: Sync to VPS
         shell: sh
         run: |
-          if [ "${{ inputs.run-build-stage }}" = "true" ]; then
-            rsync -avz --delete ./deployment_package/ ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:${{ secrets.APP_DIR }}
-          else
-            rsync -avz ./deployment_package/ ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:${{ secrets.APP_DIR }}
-          fi
-
+          rsync -avz --delete ./deployment_package/ ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:${{ secrets.APP_DIR }}
 
       - name: Run or restart Docker container
         shell: bash
         env:
-          REMOTE_USER: ${{ inputs.target-user }}
-          REMOTE_HOST: ${{ inputs.target-ip }}
-          REMOTE_APP_PATH: ${{ inputs.target-path }}
-          BRANCH_IDENTIFIER: ${{ inputs.branch-identifier }}
-          ENVIRONMENT_TYPE: ${{ inputs.environment-type }}
-          CONTAINER_BASE_NAME: ${{ inputs.app-name }}
-          DOCKER_IMAGE_NAME: "deanabdillah/kursiroda_be:latest"
-          DOCKER_NETWORK_NAME: "npm_networks"
+          REMOTE_USER: 
+          REMOTE_HOST: ${{ secrets.SSH_HOST }}
         run: |
-          FULL_CONTAINER_NAME="${CONTAINER_BASE_NAME}-${ENVIRONMENT_TYPE}-${BRANCH_IDENTIFIER}"
-          REMOTE_USER_ID=$(ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "id -u")
-          REMOTE_GROUP_ID=$(ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "id -g")
-
-          ssh -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "
+          ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
           set -e
           echo '--- Executing on remote server ---'
 
-          cd $APP_DIR
+          cd ${{ secrets.APP_DIR }}
 
           # Decode secret base64 dan simpan ke file .env
           echo "Creating environment file from base64 secret..."
