@@ -81,27 +81,27 @@ jobs:
 
       - name: Run or restart Docker container
         shell: bash
+        env:
+          VOLUME_NAME: "poktani-app-code"
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }} '
+          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }} "
           set -e
           
-          echo ">>> Executing on remote server..."
+          echo '>>> Executing on remote server...'
           
-          echo ">>> Change to workspace directory..."
+          echo '>>> Change to workspace directory...'
           cd ${{ secrets.APP_DIR }}
 
-          echo ">>> Shutting down existing services..."
+          echo '>>> Shutting down existing services...'
           docker compose -f docker-compose.prod.yml down 
 
-          VOLUME_NAME="poktani-app-code"
-
-          if docker volume inspect $VOLUME_NAME >/dev/null 2>&1; then
-            echo ">>> Removing old application code volume: $VOLUME_NAME"
-            docker volume rm $VOLUME_NAME
+          if docker volume inspect ${VOLUME_NAME} >/dev/null 2>&1; then
+            echo '>>> Removing old application code volume: ${VOLUME_NAME}'
+            docker volume rm ${VOLUME_NAME}
           else
-            echo ">>> Volume $VOLUME_NAME does not exist, skipping removal."
+            echo '>>> Volume ${VOLUME_NAME} does not exist, skipping removal.'
           fi
 
-          echo ">>> Building and starting new containers..."
+          echo '>>> Building and starting new containers...'
           docker compose -f docker-compose.prod.yml up --build -d
-          '
+          "
