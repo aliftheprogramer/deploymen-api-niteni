@@ -24,7 +24,6 @@ class CropNutrientService
 
     public function addNutrientToCrop(Crop $crop, array $data): CropNutrient
     {
-        // Ambil data master nutrient untuk membuat snapshot
         $nutrient = Nutrient::findOrFail($data['nutrient_id']);
 
         $snapshotData = [
@@ -34,11 +33,15 @@ class CropNutrientService
             'nutrient_price_per_unit_snapshot' => $nutrient->price,
         ];
 
-        // Gabungkan data request dengan data snapshot
         $fullData = array_merge($data, $snapshotData);
         $fullData['crop_id'] = $crop->id;
 
         return $this->cropNutrientRepository->create($fullData);
+    }
+
+    public function updateNutrientRecord(CropNutrient $cropNutrient, array $data): CropNutrient
+    {
+        return $this->cropNutrientRepository->update($cropNutrient, $data);
     }
 
     public function removeNutrientFromCrop(CropNutrient $cropNutrient): bool

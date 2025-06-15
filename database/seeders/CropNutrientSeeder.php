@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use App\Models\CropNutrient;
 use App\Models\Crop;
 use App\Models\Nutrient;
+use App\Models\Unit; // <-- Impor model Unit
 use Illuminate\Support\Facades\DB;
 
 class CropNutrientSeeder extends Seeder
@@ -21,9 +22,12 @@ class CropNutrientSeeder extends Seeder
         // Ambil data master yang diperlukan
         $crops = Crop::with('field')->get();
         $nutrients = Nutrient::all();
+        $unitKg = Unit::where('symbol', 'kg')->first();
+        $unitML = Unit::where('symbol', 'mL')->first();
 
-        if ($crops->isEmpty() || $nutrients->isEmpty()) {
-            $this->command->warn('Data Crop atau Nutrient tidak ditemukan. Harap jalankan seeder yang relevan terlebih dahulu.');
+        // Pastikan data master ada sebelum melanjutkan
+        if ($crops->isEmpty() || $nutrients->isEmpty() || !$unitKg || !$unitML) {
+            $this->command->warn('Data master (Crop, Nutrient, atau Unit) tidak ditemukan. Harap jalankan seeder yang relevan terlebih dahulu.');
             return;
         }
 
@@ -36,30 +40,16 @@ class CropNutrientSeeder extends Seeder
 
         if ($jagungCrop && $pupukUrea && $pupukNpk) {
             // Pemupukan pertama
-            CropNutrient::create([
-                'crop_id' => $jagungCrop->id,
-                'nutrient_id' => $pupukUrea->id,
-                'application_date' => '2025-05-01',
+            $this->createNutrientRecord($jagungCrop, $pupukUrea, [
+                'application_date' => now()->subDays(60),
                 'quantity' => 10,
-                'unit' => 'kg',
-                // --- Data Snapshot Ditambahkan ---
-                'nutrient_name_snapshot' => $pupukUrea->name,
-                'nutrient_brand_snapshot' => $pupukUrea->brand,
-                'nutrient_category_snapshot' => $pupukUrea->category,
-                'nutrient_price_per_unit_snapshot' => $pupukUrea->price,
+                'unit_id' => $unitKg->id,
             ]);
             // Pemupukan kedua
-            CropNutrient::create([
-                'crop_id' => $jagungCrop->id,
-                'nutrient_id' => $pupukNpk->id,
-                'application_date' => '2025-05-20',
+            $this->createNutrientRecord($jagungCrop, $pupukNpk, [
+                'application_date' => now()->subDays(30),
                 'quantity' => 15,
-                'unit' => 'kg',
-                // --- Data Snapshot Ditambahkan ---
-                'nutrient_name_snapshot' => $pupukNpk->name,
-                'nutrient_brand_snapshot' => $pupukNpk->brand,
-                'nutrient_category_snapshot' => $pupukNpk->category,
-                'nutrient_price_per_unit_snapshot' => $pupukNpk->price,
+                'unit_id' => $unitKg->id,
             ]);
         }
         
@@ -68,37 +58,27 @@ class CropNutrientSeeder extends Seeder
         $insektisida = $nutrients->firstWhere('name', 'Insektisida Decis 25 EC');
 
         if ($cabaiCrop && $insektisida) {
-            CropNutrient::create([
-                'crop_id' => $cabaiCrop->id,
-                'nutrient_id' => $insektisida->id,
-                'application_date' => '2025-06-15',
+            $this->createNutrientRecord($cabaiCrop, $insektisida, [
+                'application_date' => now()->subDays(45),
                 'quantity' => 50,
-                'unit' => 'mL',
-                // --- Data Snapshot Ditambahkan ---
-                'nutrient_name_snapshot' => $insektisida->name,
-                'nutrient_brand_snapshot' => $insektisida->brand,
-                'nutrient_category_snapshot' => $insektisida->category,
-                'nutrient_price_per_unit_snapshot' => $insektisida->price,
+                'unit_id' => $unitML->id,
             ]);
         }
-        
-        // 3. Pemupukan pada "Sawah Terasering"
-        $padiTerasering = $crops->firstWhere('field.name', 'Sawah Terasering');
-        $pupukKcl = $nutrients->firstWhere('name', 'Pupuk KCL');
-        
-        if ($padiTerasering && $pupukKcl) {
-            CropNutrient::create([
-                'crop_id' => $padiTerasering->id,
-                'nutrient_id' => $pupukKcl->id,
-                'application_date' => '2025-04-10',
-                'quantity' => 20,
-                'unit' => 'kg',
-                // --- Data Snapshot Ditambahkan ---
-                'nutrient_name_snapshot' => $pupukKcl->name,
-                'nutrient_brand_snapshot' => $pupukKcl->brand,
-                'nutrient_category_snapshot' => $pupukKcl->category,
-                'nutrient_price_per_unit_snapshot' => $pupukKcl->price,
-            ]);
-        }
+    }
+
+    /**
+     * Helper untuk membuat satu catatan penggunaan nutrisi beserta snapshot-nya.
+     */
+    private function createNutrientRecord(Crop $crop, Nutrient $nutrient, array $data): void
+    {
+        CropNutrient::create(array_merge($data, [
+            'crop_id' => $crop->id,
+            'nutrient_id' => $nutrient->id,
+            // --- Data Snapshot ---
+            'nutrient_name_snapshot' => $nutrient->name,
+            'nutrient_brand_snapshot' => $nutrient->brand,
+            'nutrient_category_snapshot' => $nutrient->category,
+            'nutrient_price_per_unit_snapshot' => $nutrient->price,
+        ]));
     }
 }

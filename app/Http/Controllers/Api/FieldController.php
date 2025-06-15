@@ -32,15 +32,17 @@ class FieldController extends Controller
             return $this->formatFieldBasic($field);
         });
 
-        return ApiResponse::success('Fields retrieved successfully.', [
-            'data' => $transformedData,
-            'pagination' => [
-                'total' => $fieldsPaginator->total(),
-                'per_page' => $fieldsPaginator->perPage(),
-                'current_page' => $fieldsPaginator->currentPage(),
-                'last_page' => $fieldsPaginator->lastPage(),
-            ]
-        ]);
+        return ApiResponse::paginate($transformedData, 'Units retrieved successfully.');
+
+        // return ApiResponse::success('Fields retrieved successfully.', [
+        //     'data' => $transformedData,
+        //     'pagination' => [
+        //         'total' => $fieldsPaginator->total(),
+        //         'per_page' => $fieldsPaginator->perPage(),
+        //         'current_page' => $fieldsPaginator->currentPage(),
+        //         'last_page' => $fieldsPaginator->lastPage(),
+        //     ]
+        // ]);
     }
 
     public function store(StoreFieldRequest $request)

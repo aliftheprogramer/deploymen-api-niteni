@@ -9,5 +9,13 @@ class Unit extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'symbol'];
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = [
+        'name',
+        'symbol',
+    ];
 }

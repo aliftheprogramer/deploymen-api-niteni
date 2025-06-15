@@ -7,12 +7,18 @@ use App\Models\CropNutrient;
 
 class CropNutrientPolicy
 {
-    /**
-     * Menentukan apakah user bisa menghapus catatan nutrisi.
-     */
+    public function view(User $user, CropNutrient $cropNutrient): bool
+    {
+        return $user->id === $cropNutrient->crop->field->user_id;
+    }
+
+    public function update(User $user, CropNutrient $cropNutrient): bool
+    {
+        return $user->id === $cropNutrient->crop->field->user_id;
+    }
+
     public function delete(User $user, CropNutrient $cropNutrient): bool
     {
-        // User bisa menghapus jika dia adalah pemilik lahan dari tanaman terkait
         return $user->id === $cropNutrient->crop->field->user_id;
     }
 }

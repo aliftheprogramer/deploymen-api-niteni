@@ -17,7 +17,7 @@ class CropNutrient extends Model
         'nutrient_id',
         'application_date',
         'quantity',
-        'unit',
+        'unit_id',
         'nutrient_name_snapshot',
         'nutrient_brand_snapshot',
         'nutrient_category_snapshot',
@@ -35,11 +35,16 @@ class CropNutrient extends Model
 
     public function crop(): BelongsTo
     {
-        return $this->belongsTo(Crop::class);
+        return $this->belongsTo(Crop::class, 'crop_id', 'id');
     }
 
     public function nutrient(): BelongsTo
     {
-        return $this->belongsTo(Nutrient::class);
+        return $this->belongsTo(Nutrient::class, 'nutrient_id', 'id');
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class, 'unit_id', 'id');
     }
 }

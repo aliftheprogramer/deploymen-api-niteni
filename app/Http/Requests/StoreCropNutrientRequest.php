@@ -17,7 +17,7 @@ class StoreCropNutrientRequest extends FormRequest
             'nutrient_id' => 'required|exists:nutrients,id',
             'application_date' => 'required|date',
             'quantity' => 'required|numeric|min:0',
-            'unit' => 'required|string|max:50',
+            'unit_id' => 'required|exists:units,id',
         ];
     }
 }

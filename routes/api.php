@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CropController;
 use App\Http\Controllers\Api\CropNutrientController; 
 use App\Http\Controllers\Api\NutrientController; 
 use App\Http\Controllers\Api\SeedController; 
+use App\Http\Controllers\Api\UnitController; 
 use App\Models\User;
 
 Route::prefix('auth')->group(function () {
@@ -64,4 +65,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/seeds/{seed}', [SeedController::class, 'show']);
     Route::put('/seeds/{seed}', [SeedController::class, 'update']);
     Route::delete('/seeds/{seed}', [SeedController::class, 'destroy']);
+
+    // Units
+    Route::get('/units', [UnitController::class, 'index']);
+    Route::post('/units', [UnitController::class, 'store']);
+    Route::get('/units/{unit}', [UnitController::class, 'show']);
+    Route::put('/units/{unit}', [UnitController::class, 'update']);
+    Route::delete('/units/{unit}', [UnitController::class, 'destroy']);
 });

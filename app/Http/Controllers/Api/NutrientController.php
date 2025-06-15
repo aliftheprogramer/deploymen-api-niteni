@@ -70,9 +70,8 @@ class NutrientController extends Controller
             'name' => $nutrient->name,
             'category' => $nutrient->category,
             'brand' => $nutrient->brand,
-            'price' => (float) $nutrient->price,
-            'unit' => $nutrient->unit,
-            'created_at' => $nutrient->created_at,
+            'price' => $nutrient->price,
+            'created_at' => $nutrient->created_at->toDateTimeString(),
         ];
     }
 }

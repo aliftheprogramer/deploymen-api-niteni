@@ -18,7 +18,6 @@ class StoreNutrientRequest extends FormRequest
             'category' => 'required|string|in:pupuk,pestisida,fungisida,herbisida',
             'brand' => 'nullable|string|max:100',
             'price' => 'required|numeric|min:0',
-            'unit' => 'required|string|max:50',
         ];
     }
 }

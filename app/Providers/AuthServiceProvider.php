@@ -15,6 +15,8 @@ use App\Models\Nutrient;
 use App\Policies\NutrientPolicy;
 use App\Models\Seed;
 use App\Policies\SeedPolicy;
+use App\Models\Unit;
+use App\Policies\UnitPolicy;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -25,6 +27,7 @@ class AuthServiceProvider extends ServiceProvider
         CropNutrient::class => CropNutrientPolicy::class,
         Nutrient::class => NutrientPolicy::class,
         Seed::class => SeedPolicy::class, 
+        Unit::class => UnitPolicy::class,
     ];
 
     public function boot(): void
