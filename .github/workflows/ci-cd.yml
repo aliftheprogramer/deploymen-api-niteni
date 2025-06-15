@@ -79,16 +79,26 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
           set -e
-
+          
           echo '>>> Executing on remote server...'
           
           echo '>>> Change to workspace directory...'
           cd ${{ secrets.APP_DIR }}
+          
+          VOLUME_NAME="poktani-app-code"
 
-          echo '>>> Restart Containers...'
+          echo ">>> Shutting down existing services..."
           docker compose -f docker-compose.prod.yml down
-          docker volume rm poktani-app-code # remove old base code
-          docker compose -f docker-compose.prod.yml up --build -d
+
+          if docker volume inspect $VOLUME_NAME >/dev/null 2>&1; then
+            echo ">>> Removing old application code volume: $VOLUME_NAME"
+            docker volume rm $VOLUME_NAME
+          else
+            echo ">>> Volume $VOLUME_NAME does not exist, skipping removal."
+          fi
+
+          echo ">>> Building and starting new containers..."
+          docker compose -f docker-compose.prod.yml up --build
 
           echo '>>> Caching configuration...'
           docker compose -f docker-compose.prod.yml exec -T app php artisan optimize:clear
