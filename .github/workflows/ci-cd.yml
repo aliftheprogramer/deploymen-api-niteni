@@ -59,15 +59,15 @@ jobs:
           echo "::debug:: Placing .env file into ./deployment_package/.env"
           echo "$ENV_FILE" | base64 -d > ./deployment_package/.env
 
-      - name: Install Dependency
-        run: |
-          cd ./deployment_package
-          composer install --no-dev --optimize-autoloader
-          php artisan optimize:clear
-          php artisan config:cache
-          php artisan route:cache
-          php artisan view:cache
-          php artisan event:cache
+      # - name: Install Dependency
+      #   run: |
+      #     cd ./deployment_package
+      #     composer install --no-dev --optimize-autoloader
+      #     php artisan optimize:clear
+      #     php artisan config:cache
+      #     php artisan route:cache
+      #     php artisan view:cache
+      #     php artisan event:cache
 
       - name: Make directory if not exist on VPS
         shell: sh
@@ -79,21 +79,28 @@ jobs:
         run: |
           rsync -avz --delete ./deployment_package/ ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:${{ secrets.APP_DIR }}
 
-      - name: Run or restart Docker container
+      - name: Stop Docker container
         shell: bash
         run: |
           ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
           set -e
-          
-          echo '>>> Executing on remote server...'
-          
-          echo '>>> Change to workspace directory...'
+
           cd ${{ secrets.APP_DIR }}
-          
-          VOLUME_NAME='poktani-app-code'
 
           echo '>>> Shutting down existing services...'
           docker compose -f docker-compose.prod.yml down
+          "
+
+
+      - name: Remove Existing Docker Volume for app base code
+        shell: bash
+        run: |
+          ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
+          set -e
+
+          cd ${{ secrets.APP_DIR }}
+          
+          VOLUME_NAME='poktani-app-code'
 
           if docker volume inspect $VOLUME_NAME >/dev/null 2>&1; then
             echo '>>> Removing old application code volume: $VOLUME_NAME'
@@ -101,6 +108,15 @@ jobs:
           else
             echo '>>> Volume $VOLUME_NAME does not exist, skipping removal.'
           fi
+          "
+
+      - name: Run or restart Docker container
+        shell: bash
+        run: |
+          ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
+          set -e
+
+          cd ${{ secrets.APP_DIR }}
 
           echo '>>> Building and starting new containers...'
           docker compose -f docker-compose.prod.yml up --build -d
