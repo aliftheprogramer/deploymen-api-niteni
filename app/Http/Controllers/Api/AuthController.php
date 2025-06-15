@@ -29,7 +29,8 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'password' => 'required|string|min:8|confirmed',
             'email' => 'nullable|string|email|max:255|unique:users',
-            'phone_number' => 'required|string|unique:users,phone_number'
+            'phone_number' => 'required|string|unique:users,phone_number',
+            'address' => 'required|string|max:1000',
         ]);
 
         if ($validator->fails()) {
