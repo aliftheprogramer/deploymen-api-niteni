@@ -103,7 +103,7 @@ class HarvestController extends Controller
     {
         return [
             'id' => $harvest->id,
-            'harvest_date' => $harvest->harvest_date->toDateString(),
+            'harvest_date' => $harvest->harvest_date,
             'quantity' => (float) $harvest->quantity,
             'unit' => $harvest->unit?->symbol, 
             'yield' => $harvest->yield,
@@ -119,7 +119,7 @@ class HarvestController extends Controller
         return [
             'id' => $harvest->id,
             'crop_id' => $harvest->crop_id,
-            'harvest_date' => $harvest->harvest_date->toDateString(),
+            'harvest_date' => $harvest->harvest_date,
             'quantity' => (float) $harvest->quantity,
             'unit' => $harvest->unit?->symbol, 
             'yield_per_meter_square' => $harvest->yield,
