@@ -22,21 +22,18 @@ class FieldController extends Controller
         $this->fieldService = $fieldService;
     }
 
-    /**
-     * Menampilkan daftar lahan (fields) menggunakan Cursor Pagination.
-     */
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Field::class);
 
+        // Langsung teruskan objek $request ke service
         $fieldsPaginator = $this->fieldService->getAllFieldsCursor($request);
         
-        // Transformasi data untuk item yang ada di halaman ini
         $transformedItems = collect($fieldsPaginator->items())->map(function ($field) {
             return $this->formatFieldBasic($field);
         });
 
-        // PERUBAHAN: Menggunakan helper paginasi yang konsisten
+        // Menggunakan helper paginasi yang sudah ada
         return ApiResponse::cursor($fieldsPaginator, $transformedItems, 'Fields retrieved successfully.');
     }
 

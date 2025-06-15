@@ -17,13 +17,10 @@ class FieldService
         $this->fieldRepository = $fieldRepository;
     }
 
-    /**
-     * Mengambil semua field dengan Cursor Pagination.
-     */
     public function getAllFieldsCursor(Request $request): CursorPaginator
     {
-        $perPage = $request->get('per_page', 15);
-        return $this->fieldRepository->getAllCursorPaginated($perPage);
+        $perPage = (int) $request->get('per_page', 15);
+        return $this->fieldRepository->getAllCursorPaginated($request, $perPage);
     }
 
     public function createField(array $data): Field
