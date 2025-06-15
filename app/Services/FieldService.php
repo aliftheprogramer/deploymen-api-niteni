@@ -6,6 +6,7 @@ use App\Repositories\FieldRepository;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Contracts\Pagination\CursorPaginator; // <-- Ganti tipe Paginator
 use App\Models\Field;
+use Illuminate\Http\Request;
 
 class FieldService
 {
@@ -19,8 +20,9 @@ class FieldService
     /**
      * Mengambil semua field dengan Cursor Pagination.
      */
-    public function getAllFieldsCursor(int $perPage = 15): CursorPaginator
+    public function getAllFieldsCursor(Request $request): CursorPaginator
     {
+        $perPage = $request->get('per_page', 15);
         return $this->fieldRepository->getAllCursorPaginated($perPage);
     }
 

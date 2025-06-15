@@ -27,30 +27,17 @@ class FieldController extends Controller
      */
     public function index(Request $request)
     {
-        $perPage = $request->get('per_page', 15);
-        $fieldsPaginator = $this->fieldService->getAllFieldsCursor($perPage);
+        Gate::authorize('viewAny', Field::class);
+
+        $fieldsPaginator = $this->fieldService->getAllFieldsCursor($request);
         
         // Transformasi data untuk item yang ada di halaman ini
         $transformedItems = collect($fieldsPaginator->items())->map(function ($field) {
             return $this->formatFieldBasic($field);
         });
 
-        // Membuat struktur respons API baru untuk cursor pagination
-        return ApiResponse::success('Fields retrieved successfully.', [
-            'data' => $transformedItems,
-            'paging' => [
-                'has_next_page' => $fieldsPaginator->hasMorePages(),
-                'has_prev_page' => !$fieldsPaginator->onFirstPage(),
-                'cursors' => [
-                    'next' => $fieldsPaginator->nextCursor()?->encode(),
-                    'prev' => $fieldsPaginator->previousCursor()?->encode(),
-                ]
-            ],
-            'links' => [
-                'next' => $fieldsPaginator->nextPageUrl(),
-                'prev' => $fieldsPaginator->previousPageUrl(),
-            ]
-        ]);
+        // PERUBAHAN: Menggunakan helper paginasi yang konsisten
+        return ApiResponse::cursor($fieldsPaginator, $transformedItems, 'Fields retrieved successfully.');
     }
 
     public function store(StoreFieldRequest $request)
@@ -69,7 +56,7 @@ class FieldController extends Controller
             'user',
             'crops' => function ($query) {
                 $query->with(['seed', 'coordinator', 'harvests', 'cropNutrients.nutrient'])
-                    ->orderBy('planting_date', 'desc');
+                      ->orderBy('planting_date', 'desc');
             }
         ]);
 
@@ -92,7 +79,7 @@ class FieldController extends Controller
 
     private function formatFieldBasic(Field $field): array
     {
-        return [
+         return [
             'id' => $field->id,
             'name' => $field->name,
             'land_area' => (float) $field->land_area,
@@ -126,8 +113,8 @@ class FieldController extends Controller
             ],
             'coordinates' => [ 'latitude' => $field->latitude, 'longitude' => $field->longitude ],
             'soil_type' => $field->soil_type,
-            'created_at' => $field->created_at, // <-- Dihapus .toDateTimeString()
-            'updated_at' => $field->updated_at, // <-- Dihapus .toDateTimeString()
+            'created_at' => $field->created_at,
+            'updated_at' => $field->updated_at,
             'active_crop' => $activeCrop ? $this->formatCropDetail($activeCrop) : null,
         ];
     }
@@ -138,11 +125,11 @@ class FieldController extends Controller
 
         $formatNutrient = function ($cropNutrient) {
             return [
-                'application_date' => $cropNutrient->application_date, // <-- Dihapus .toDateString()
+                'application_date' => $cropNutrient->application_date,
                 'name' => $cropNutrient->nutrient?->name,
                 'category' => $cropNutrient->nutrient?->category,
                 'quantity' => (float) $cropNutrient->quantity,
-                'unit' => $cropNutrient->unit,
+                'unit' => $cropNutrient->unit?->symbol,
             ];
         };
 
@@ -156,7 +143,7 @@ class FieldController extends Controller
 
         return [
             'id' => $crop->id,
-            'planting_date' => $crop->planting_date, // <-- Dihapus .toDateString()
+            'planting_date' => $crop->planting_date,
             'seed' => [
                 'name' => $crop->seed?->name,
                 'variety' => $crop->seed?->variety,

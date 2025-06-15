@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Repositories\UnitRepository;
 use App\Models\Unit;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator; // <-- Ganti tipe Paginator
 use Illuminate\Http\Request;
 
 class UnitService
@@ -16,10 +16,10 @@ class UnitService
         $this->unitRepository = $unitRepository;
     }
 
-    public function getAllUnits(Request $request): LengthAwarePaginator
+    public function getAllUnitsCursor(Request $request): CursorPaginator
     {
         $perPage = $request->get('per_page', 15);
-        return $this->unitRepository->getAllPaginated($request, $perPage);
+        return $this->unitRepository->getAllCursorPaginated($request, $perPage);
     }
 
     public function createUnit(array $data): Unit
@@ -34,9 +34,6 @@ class UnitService
 
     public function deleteUnit(Unit $unit): bool
     {
-        // Di masa depan, Anda bisa menambahkan logika pengecekan
-        // apakah unit masih digunakan sebelum dihapus, meskipun
-        // foreign key sudah melindunginya.
         return $this->unitRepository->delete($unit);
     }
 }

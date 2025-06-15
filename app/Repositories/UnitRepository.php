@@ -3,15 +3,15 @@
 namespace App\Repositories;
 
 use App\Models\Unit;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator; // <-- Ganti tipe Paginator
 use Illuminate\Http\Request;
 
 class UnitRepository
 {
     /**
-     * Mengambil semua data unit dengan paginasi dan pencarian.
+     * Mengambil semua data unit menggunakan Cursor Pagination.
      */
-    public function getAllPaginated(Request $request, int $perPage = 15): LengthAwarePaginator
+    public function getAllCursorPaginated(Request $request, int $perPage = 15): CursorPaginator
     {
         $query = Unit::query();
 
@@ -23,7 +23,7 @@ class UnitRepository
             });
         }
 
-        return $query->latest()->paginate($perPage);
+        return $query->orderBy('id')->cursorPaginate($perPage);
     }
 
     /**

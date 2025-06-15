@@ -3,8 +3,7 @@
 namespace App\Helpers;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Pagination\AbstractPaginator;
-use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 
 class ApiResponse
 {
@@ -120,43 +119,32 @@ class ApiResponse
     }
 
     /**
-     * Mengembalikan respons JSON untuk data paginasi dengan metadata di luar.
-     * Terintegrasi dengan Laravel API Resources.
+     * (BARU) Mengembalikan respons JSON untuk Cursor Pagination dengan format kustom.
      *
-     * @param \Illuminate\Pagination\AbstractPaginator|\Illuminate\Http\Resources\Json\ResourceCollection $paginator
+     * @param \Illuminate\Contracts\Pagination\CursorPaginator $paginator
+     * @param mixed $data
      * @param string $message
      * @param int $statusCode
      * @return \Illuminate\Http\JsonResponse
      */
-    public static function paginate(mixed $paginator, string $message = 'Data retrieved successfully', int $statusCode = 200): JsonResponse
+    public static function cursor(CursorPaginator $paginator, mixed $data, string $message = 'Data retrieved successfully', int $statusCode = 200): JsonResponse
     {
-        // Mendapatkan instance paginator asli untuk metadata, bahkan jika dibungkus ResourceCollection
-        $metadataPaginator = ($paginator instanceof ResourceCollection)
-            ? $paginator->resource
-            : $paginator;
-        
-        if (!($metadataPaginator instanceof AbstractPaginator)) {
-            // Jika data yang diberikan bukan instance Paginator, kembalikan error server
-            return self::error('Invalid paginated data provided.', null, 500);
-        }
-        
-        // Data yang dikirim adalah koleksi dari resource jika menggunakan ResourceCollection
-        $data = ($paginator instanceof ResourceCollection)
-            ? $paginator->collection
-            : $paginator->items();
-
         return response()->json([
             'status' => 'success',
             'message' => $message,
             'data' => $data,
-            'pagination' => [
-                'total' => $metadataPaginator->total(),
-                'per_page' => $metadataPaginator->perPage(),
-                'current_page' => $metadataPaginator->currentPage(),
-                'last_page' => $metadataPaginator->lastPage(),
-                'from' => $metadataPaginator->firstItem(),
-                'to' => $metadataPaginator->lastItem(),
+            'paging' => [
+                'has_next_page' => $paginator->hasMorePages(),
+                'has_prev_page' => !$paginator->onFirstPage(),
+                'cursors' => [
+                    'next' => $paginator->nextCursor()?->encode(),
+                    'prev' => $paginator->previousCursor()?->encode(),
+                ]
             ],
+            'links' => [
+                'next' => $paginator->nextPageUrl(),
+                'prev' => $paginator->previousPageUrl(),
+            ]
         ], $statusCode);
     }
 }

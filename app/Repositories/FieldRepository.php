@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\Field;
 use Illuminate\Contracts\Pagination\CursorPaginator; // <-- Ganti tipe Paginator
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class FieldRepository
 {

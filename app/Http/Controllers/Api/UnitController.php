@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -24,11 +23,11 @@ class UnitController extends Controller
     {
         Gate::authorize('viewAny', Unit::class);
         
-        $unitsPaginator = $this->unitService->getAllUnits($request);
+        $unitsPaginator = $this->unitService->getAllUnitsCursor($request);
 
-        // PERUBAHAN: Menggunakan metode 'paginate' dari ApiResponse helper
-        // untuk membuat respons yang terstruktur dengan baik.
-        return ApiResponse::paginate($unitsPaginator, 'Units retrieved successfully.');
+        // PERUBAHAN: Logika paginasi menjadi satu baris yang sangat bersih.
+        // Helper akan menangani pembuatan struktur JSON yang kompleks.
+        return ApiResponse::cursor($unitsPaginator, $unitsPaginator->items(), 'Units retrieved successfully.');
     }
 
     public function store(StoreUnitRequest $request)
@@ -56,8 +55,7 @@ class UnitController extends Controller
         try {
             $this->unitService->deleteUnit($unit);
         } catch (\Illuminate\Database\QueryException $e) {
-            // Menangani error jika unit masih digunakan
-            return ApiResponse::error('Unit cannot be deleted because it is still in use.', null, 409); // 409 Conflict
+            return ApiResponse::error('Unit cannot be deleted because it is still in use.', null, 409);
         }
 
         return ApiResponse::success('Unit deleted successfully.');
