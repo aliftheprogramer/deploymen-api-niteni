@@ -84,7 +84,7 @@ jobs:
         env:
           VOLUME_NAME: "poktani-app-code"
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
+          ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
           set -e
           
           echo '>>> Executing on remote server...'
