@@ -58,7 +58,9 @@ networks:
 
 #--- Volume untuk Persistence Data ---
 volumes:
-  poktani-db-data-prod:
-  storage_volume:
   poktani-app-code:
     name: poktani-app-code
+  poktani-db-data-prod:
+    name: poktani-db-data-prod
+  poktani-storage-volume:
+    name: poktani-storage-volume
