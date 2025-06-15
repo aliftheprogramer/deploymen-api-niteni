@@ -15,7 +15,7 @@ services:
       # dan akan di-share dengan nginx.
       - poktani-app-code:/var/www/html
       # Volume untuk storage tetap terpisah.
-      - storage_volume:/var/www/html/storage
+      - poktani-storage-volume:/var/www/html/storage
     env_file:
       - ./.env
 
@@ -32,7 +32,7 @@ services:
       # Nginx me-mount volume KODE yang sama, tapi dalam mode read-only.
       - poktani-app-code:/var/www/html:ro
       # Nginx juga perlu akses ke storage untuk menyajikan file publik.
-      - storage_volume:/var/www/html/storage:ro
+      - poktani-storage-volume:/var/www/html/storage:ro
     depends_on:
       - app
 
