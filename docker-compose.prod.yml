@@ -26,8 +26,8 @@ services:
       dockerfile: Dockerfile.prod
     container_name: poktani-nginx-prod
     restart: unless-stopped
-    ports:
-      - "8000:80"
+    # ports:
+    #   - "8000:80"
     volumes:
       # Nginx me-mount volume KODE yang sama, tapi dalam mode read-only.
       - poktani-app-code:/var/www/html:ro
