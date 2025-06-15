@@ -22,27 +22,35 @@ class FieldController extends Controller
         $this->fieldService = $fieldService;
     }
 
+    /**
+     * Menampilkan daftar lahan (fields) menggunakan Cursor Pagination.
+     */
     public function index(Request $request)
     {
-        logger($request);
         $perPage = $request->get('per_page', 15);
-        $fieldsPaginator = $this->fieldService->getAllFields($perPage);
+        $fieldsPaginator = $this->fieldService->getAllFieldsCursor($perPage);
         
-        $transformedData = $fieldsPaginator->getCollection()->map(function ($field) {
+        // Transformasi data untuk item yang ada di halaman ini
+        $transformedItems = collect($fieldsPaginator->items())->map(function ($field) {
             return $this->formatFieldBasic($field);
         });
 
-        return ApiResponse::paginate($transformedData, 'Units retrieved successfully.');
-
-        // return ApiResponse::success('Fields retrieved successfully.', [
-        //     'data' => $transformedData,
-        //     'pagination' => [
-        //         'total' => $fieldsPaginator->total(),
-        //         'per_page' => $fieldsPaginator->perPage(),
-        //         'current_page' => $fieldsPaginator->currentPage(),
-        //         'last_page' => $fieldsPaginator->lastPage(),
-        //     ]
-        // ]);
+        // Membuat struktur respons API baru untuk cursor pagination
+        return ApiResponse::success('Fields retrieved successfully.', [
+            'data' => $transformedItems,
+            'paging' => [
+                'has_next_page' => $fieldsPaginator->hasMorePages(),
+                'has_prev_page' => !$fieldsPaginator->onFirstPage(),
+                'cursors' => [
+                    'next' => $fieldsPaginator->nextCursor()?->encode(),
+                    'prev' => $fieldsPaginator->previousCursor()?->encode(),
+                ]
+            ],
+            'links' => [
+                'next' => $fieldsPaginator->nextPageUrl(),
+                'prev' => $fieldsPaginator->previousPageUrl(),
+            ]
+        ]);
     }
 
     public function store(StoreFieldRequest $request)
@@ -53,9 +61,6 @@ class FieldController extends Controller
         return ApiResponse::created($this->formatFieldBasic($field->load('user')), 'Field created successfully.');
     }
 
-    /**
-     * Shows the detail for a single field including its active crop.
-     */
     public function show(Field $field)
     {
         Gate::authorize('view', $field);
@@ -64,7 +69,7 @@ class FieldController extends Controller
             'user',
             'crops' => function ($query) {
                 $query->with(['seed', 'coordinator', 'harvests', 'cropNutrients.nutrient'])
-                      ->orderBy('planting_date', 'desc');
+                    ->orderBy('planting_date', 'desc');
             }
         ]);
 
@@ -85,9 +90,6 @@ class FieldController extends Controller
         return ApiResponse::success('Field deleted successfully.');
     }
 
-    /**
-     * Helper for basic format (list of fields).
-     */
     private function formatFieldBasic(Field $field): array
     {
         return [
@@ -104,15 +106,10 @@ class FieldController extends Controller
         ];
     }
     
-    /**
-     * Helper for detail format, including the active crop.
-     */
     private function formatFieldDetail(Field $field): array
     {
         $allCrops = $field->relationLoaded('crops') ? $field->crops : collect();
 
-        // --- PERBAIKAN LOGIKA ---
-        // Menggunakan first() dengan closure untuk memeriksa apakah koleksi 'harvests' kosong.
         $activeCrop = $allCrops->first(function ($crop) {
             return $crop->harvests->isEmpty();
         });
@@ -129,23 +126,19 @@ class FieldController extends Controller
             ],
             'coordinates' => [ 'latitude' => $field->latitude, 'longitude' => $field->longitude ],
             'soil_type' => $field->soil_type,
-            'created_at' => $field->created_at->toDateTimeString(),
-            'updated_at' => $field->updated_at->toDateTimeString(),
-            
+            'created_at' => $field->created_at, // <-- Dihapus .toDateTimeString()
+            'updated_at' => $field->updated_at, // <-- Dihapus .toDateTimeString()
             'active_crop' => $activeCrop ? $this->formatCropDetail($activeCrop) : null,
         ];
     }
 
-    /**
-     * Helper for the active crop's detail format.
-     */
     private function formatCropDetail(Crop $crop): array
     {
         $allNutrientsUsed = $crop->relationLoaded('cropNutrients') ? $crop->cropNutrients : collect();
 
         $formatNutrient = function ($cropNutrient) {
             return [
-                'application_date' => $cropNutrient->application_date,
+                'application_date' => $cropNutrient->application_date, // <-- Dihapus .toDateString()
                 'name' => $cropNutrient->nutrient?->name,
                 'category' => $cropNutrient->nutrient?->category,
                 'quantity' => (float) $cropNutrient->quantity,
@@ -153,7 +146,6 @@ class FieldController extends Controller
             ];
         };
 
-        // Separate based on category
         $fertilizers_used = $allNutrientsUsed->filter(function ($cn) {
             return $cn->nutrient?->category === 'pupuk';
         })->map($formatNutrient)->values();
@@ -164,7 +156,7 @@ class FieldController extends Controller
 
         return [
             'id' => $crop->id,
-            'planting_date' => $crop->planting_date,
+            'planting_date' => $crop->planting_date, // <-- Dihapus .toDateString()
             'seed' => [
                 'name' => $crop->seed?->name,
                 'variety' => $crop->seed?->variety,

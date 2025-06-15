@@ -3,54 +3,36 @@
 namespace App\Repositories;
 
 use App\Models\Field;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator; // <-- Ganti tipe Paginator
 use Illuminate\Support\Facades\Auth;
 
 class FieldRepository
 {
     /**
-     * Mengambil semua data field dengan paginasi.
-     * Hanya mengambil field milik user yang sedang login.
+     * Mengambil semua data field menggunakan Cursor Pagination.
      *
      * @param int $perPage Jumlah item per halaman.
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
-    public function getAllPaginated(int $perPage = 15): LengthAwarePaginator
+    public function getAllCursorPaginated(int $perPage = 15): CursorPaginator
     {
-        // Mengambil fields hanya milik user yang terotentikasi, dan memuat relasi user
-        return Auth::user()->fields()->with('user')->latest()->paginate($perPage);
+        // PERUBAHAN: Menggunakan cursorPaginate() untuk performa lebih baik
+        // Mengurutkan berdasarkan kolom yang unik dan berurutan (seperti ID) sangat penting
+        // untuk cursor pagination.
+        return Auth::user()->fields()->with('user')->orderBy('id')->cursorPaginate($perPage);
     }
 
-    /**
-     * Membuat data field baru.
-     *
-     * @param array $data
-     * @return Field
-     */
     public function create(array $data): Field
     {
         return Field::create($data);
     }
 
-    /**
-     * Memperbarui data field yang ada.
-     *
-     * @param Field $field
-     * @param array $data
-     * @return Field
-     */
     public function update(Field $field, array $data): Field
     {
         $field->update($data);
         return $field;
     }
 
-    /**
-     * Menghapus data field.
-     *
-     * @param Field $field
-     * @return bool
-     */
     public function delete(Field $field): bool
     {
         return $field->delete();
