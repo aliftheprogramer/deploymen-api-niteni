@@ -62,6 +62,8 @@ jobs:
           ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
           set -e
 
+          cd ${{ secrets.APP_DIR }}
+
           echo '>>> Shutting down existing services...'
           docker compose -f docker-compose.prod.yml down
           "
