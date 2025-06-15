@@ -41,9 +41,9 @@ services:
     env_file:
       - ./.env
     environment:
-      POSTGRES_DB: ${DB_DATABASE:-poktani}
-      POSTGRES_USER: ${DB_USERNAME:-poktani_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - poktani-db-data-dev:/var/lib/postgresql/data
     ports:
