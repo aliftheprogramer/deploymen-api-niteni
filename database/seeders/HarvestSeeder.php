@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Models\Harvest;
 use App\Models\Crop;
+use App\Models\Unit; // <-- Impor model Unit
 use Illuminate\Support\Facades\DB;
 
 class HarvestSeeder extends Seeder
@@ -17,52 +18,55 @@ class HarvestSeeder extends Seeder
         // Kosongkan tabel sebelum mengisi
         DB::table('harvests')->truncate();
 
-        // Ambil semua data crops yang ada, beserta relasinya untuk snapshot
+        // Ambil data master yang diperlukan
         $crops = Crop::with(['field', 'seed', 'coordinator'])->get();
+        $unitKg = Unit::where('symbol', 'kg')->first();
+        $unitTon = Unit::where('symbol', 'ton')->first();
 
-        if ($crops->isEmpty()) {
-            $this->command->warn('No Crop data found. Please run the CropSeeder first.');
+        // Pemeriksaan untuk memastikan data master ada
+        if ($crops->isEmpty() || !$unitKg || !$unitTon) {
+            $this->command->warn('Data Crop atau Unit tidak ditemukan. Harap jalankan seeder yang relevan terlebih dahulu.');
             return;
         }
 
         foreach ($crops as $crop) {
-            // Logika untuk panen cabai (bisa dipanen berkali-kali)
+            // Lewati tanaman di lahan uji coba agar tetap menjadi 'active_crop'
+            if ($crop->field->name === 'Lahan Uji Coba Aktif') {
+                continue;
+            }
+
+            // Logika berbeda untuk tanaman cabai (bisa panen berkali-kali)
             if (str_contains(strtolower($crop->seed->name), 'cabai')) {
-                // Buat 3 catatan panen untuk cabai
                 for ($i = 1; $i <= 3; $i++) {
-                    $quantity = rand(40, 80) + (rand(0, 99) / 100); // Kuantitas acak antara 40-80 kg
+                    $quantity = rand(45, 85) + (rand(0, 99) / 100);
+                    $isMet = $quantity > 60;
                     $this->createHarvestRecord($crop, [
-                        'harvest_date' => now()->subDays(90 - ($i * 7)), // Panen setiap 7 hari
+                        'harvest_date' => now()->subDays(100 - ($i * 10)),
                         'quantity' => $quantity,
-                        'unit' => 'kg',
-                        'expectation_status' => ($quantity > 55) ? Harvest::EXPECTATION_MET : Harvest::EXPECTATION_NOT_MET,
-                        'notes' => ($quantity > 55) ? 'Hasil panen ke-'.$i.' bagus.' : 'Hasil panen ke-'.$i.' sedikit menurun.',
+                        'unit_id' => $unitKg->id, // Menggunakan ID dari unit kg
+                        'expectation_status' => $isMet ? Harvest::EXPECTATION_MET : Harvest::EXPECTATION_NOT_MET,
+                        'notes' => $isMet ? "Panen ke-$i hasilnya bagus." : "Hasil panen ke-$i sedikit di bawah harapan.",
                     ]);
                 }
             } 
-            // Logika untuk tanaman lain (diasumsikan panen sekali)
+            // Logika untuk tanaman padi atau jagung (panen sekali dalam jumlah besar)
             else {
-                // Hanya buat catatan panen jika tanaman bukan "Lahan Uji Coba Aktif"
-                if ($crop->field->name !== 'Lahan Uji Coba Aktif') {
-                    $quantity = rand(2000, 5000); // Kuantitas acak antara 2-5 ton
-                    $this->createHarvestRecord($crop, [
-                        'harvest_date' => now()->subDays(rand(15, 30)), // Panen antara 15-30 hari yang lalu
-                        'quantity' => $quantity,
-                        'unit' => 'kg',
-                        'expectation_status' => Harvest::EXPECTATION_MET,
-                        'notes' => 'Panen berhasil dengan hasil yang memuaskan.',
-                    ]);
-                }
+                 $quantity = rand(3000, 7000); // 3 - 7 ton dalam kg
+                 $this->createHarvestRecord($crop, [
+                     'harvest_date' => now()->subDays(rand(25, 50)),
+                     'quantity' => $quantity,
+                     'unit_id' => $unitKg->id, // Menggunakan ID dari unit kg
+                     'expectation_status' => Harvest::EXPECTATION_MET,
+                     'notes' => 'Hasil panen sesuai ekspektasi.',
+                 ]);
             }
         }
+        
+        $this->command->info('HarvestSeeder has been run successfully.');
     }
 
     /**
      * Helper untuk membuat satu record panen beserta snapshot dan yield.
-     *
-     * @param Crop $crop
-     * @param array $data
-     * @return void
      */
     private function createHarvestRecord(Crop $crop, array $data): void
     {

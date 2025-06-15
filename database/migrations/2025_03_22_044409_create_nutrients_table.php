@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('nutrients', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->enum('category', ['pupuk', 'pestisida', 'fungisida', 'herbisida']);
+            $table->string('category');
             $table->string('brand')->nullable();
             $table->decimal('price', 12, 2)->comment('Harga per unit');
             $table->enum('unit', ['kg', 'g', 'L', 'mL', 'ton', 'sachet']);

@@ -14,7 +14,7 @@ return new class extends Migration
             $table->unsignedBigInteger('crop_id');
             $table->date('harvest_date');
             $table->decimal('quantity', 10, 2);
-            $table->string('unit');
+            $table->unsignedBigInteger('unit_id');
             
             // --- Kolom Snapshot ---
             $table->string('field_name_snapshot');
@@ -37,6 +37,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('crop_id')->references('id')->on('crops')->onDelete('cascade');
+            $table->foreign('unit_id')->references('id')->on('units')->onDelete('restrict');
         });
     }
 

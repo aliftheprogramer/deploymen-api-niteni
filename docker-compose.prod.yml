@@ -13,13 +13,13 @@ services:
     volumes:
       # Volume ini akan berisi kode aplikasi yang sudah di-build
       # dan akan di-share dengan nginx.
-      - ./:/var/www/html
+      - poktani-app-code:/var/www/html
       # Volume untuk storage tetap terpisah.
       - storage_volume:/var/www/html/storage
     env_file:
       - ./.env
     networks:
-      - default # <-- Menggunakan jaringan eksternal
+      - default
 
   #--- Layanan Web Server Nginx ---
   nginx:
@@ -28,17 +28,33 @@ services:
       dockerfile: Dockerfile.prod
     container_name: poktani-nginx-prod
     restart: unless-stopped
-    # ports:
-    #   - "81:80"
+    ports:
+      - "81:80"
     volumes:
       # Nginx me-mount volume KODE yang sama, tapi dalam mode read-only.
-      - ./:/var/www/html:ro
+      - poktani-app-code:/var/www/html:ro
       # Nginx juga perlu akses ke storage untuk menyajikan file publik.
       - storage_volume:/var/www/html/storage:ro
     depends_on:
       - app
     networks:
-      - default # <-- Menggunakan jaringan eksternal
+      - default
+
+  #--- Layanan Database PostgreSQL ---
+  db:
+    image: postgres:15-alpine
+    container_name: poktani-db-prod
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - poktani-db-data-prod:/var/lib/postgresql/data
+    networks:
+      - default
 
 #--- Jaringan Docker ---
 networks:
@@ -48,4 +64,7 @@ networks:
 
 #--- Volume untuk Persistence Data ---
 volumes:
+  poktani-db-data-prod:
   storage_volume:
+  poktani-app-code:
+    name: poktani-app-code

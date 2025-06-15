@@ -46,11 +46,10 @@ jobs:
         with:
           path: ./deployment_package
 
-      # Langkah 2: Setup PHP dengan versi yang sesuai
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2' # Sesuaikan dengan versi PHP Anda
+          php-version: '8.2' 
 
       - name: Place .env file
         shell: sh
@@ -60,12 +59,10 @@ jobs:
           echo "::debug:: Placing .env file into ./deployment_package/.env"
           echo "$ENV_FILE" | base64 -d > ./deployment_package/.env
 
-      - name: Caching
+      - name: Install Dependency
         run: |
           cd ./deployment_package
           composer install --no-dev --optimize-autoloader
-          php artisan migrate --force
-
 
       - name: Make directory if not exist on VPS
         shell: sh
@@ -83,17 +80,19 @@ jobs:
           ssh -o StrictHostKeyChecking=no "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
           set -e
 
-          echo '--- Executing on remote server ---'
-
+          echo '>>> Executing on remote server...'
+          
+          echo '>>> Change to workspace directory...'
           cd ${{ secrets.APP_DIR }}
 
-          docker compose down
+          echo '>>> Restart Containers...'
+          docker compose -f docker-compose.prod.yml down
           docker compose -f docker-compose.prod.yml up --build -d
 
-          echo '>>> Running database migrations...'
-          docker compose -f docker-compose.prod.yml exec -T app php artisan migrate --force
-
           echo '>>> Caching configuration...'
+          docker compose -f docker-compose.prod.yml exec -T app php artisan optimize:clear
           docker compose -f docker-compose.prod.yml exec -T app php artisan config:cache
           docker compose -f docker-compose.prod.yml exec -T app php artisan route:cache
+          docker compose -f docker-compose.prod.yml exec -T app php artisan view:cache
+          docker compose -f docker-compose.prod.yml exec -T app php artisan event:cache
           "

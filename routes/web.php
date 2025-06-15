@@ -14,5 +14,5 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return "TEST 12345";
+    return "TEST kampung kopi";
 });

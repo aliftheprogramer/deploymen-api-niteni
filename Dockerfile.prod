@@ -1,4 +1,4 @@
-FROM composer:2 as builder
+FROM composer:2 AS builder
 WORKDIR /app
 
 # 1. Salin hanya file composer untuk memanfaatkan cache Docker
@@ -22,14 +22,15 @@ FROM php:8.2-fpm-alpine
 
 WORKDIR /var/www/html
 
-# Install ekstensi PHP yang dibutuhkan saja
+# PERUBAHAN: Menginstall postgresql-dev dan ekstensi pdo_pgsql
 RUN apk --no-cache add \
     libzip-dev \
     libpng-dev \
     jpeg-dev \
     freetype-dev \
+    postgresql-dev \ 
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd zip pdo pdo_mysql
+    && docker-php-ext-install -j$(nproc) gd zip pdo pdo_pgsql
 
 # Salin seluruh aplikasi yang sudah siap dari build stage
 COPY --from=builder /app .

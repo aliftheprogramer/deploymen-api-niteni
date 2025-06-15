@@ -19,7 +19,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->string('phone_number')->nullable()->unique();
-            $table->enum('role', User::ROLES)->default(User::ROLE_FARMER);
+            $table->string('role')->default(User::ROLE_FARMER);
             $table->text('address')->nullable();
             $table->rememberToken();
             $table->timestamps();

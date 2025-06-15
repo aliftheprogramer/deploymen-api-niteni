@@ -10,7 +10,6 @@ class Harvest extends Model
 {
     use HasFactory;
 
-    // --- Definisi Konstanta untuk Status Harapan ---
     public const EXPECTATION_MET = 'met';
     public const EXPECTATION_NOT_MET = 'not_met';
 
@@ -23,7 +22,7 @@ class Harvest extends Model
         'crop_id',
         'harvest_date',
         'quantity',
-        'unit',
+        'unit_id', // <-- PERUBAHAN
         'field_name_snapshot',
         'soil_type_snapshot',
         'latitude_snapshot',
@@ -36,8 +35,8 @@ class Harvest extends Model
         'seed_variety_snapshot',
         'coordinator_name_snapshot',
         'yield',
-        'expectation_status', 
-        'notes',              
+        'expectation_status',
+        'notes',
     ];
 
     protected function casts(): array
@@ -53,5 +52,10 @@ class Harvest extends Model
     public function crop(): BelongsTo
     {
         return $this->belongsTo(Crop::class);
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
     }
 }

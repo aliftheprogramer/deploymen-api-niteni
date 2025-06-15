@@ -78,7 +78,7 @@ class HarvestController extends Controller
     public function show(Harvest $harvest)
     {
         Gate::authorize('view', $harvest);
-        return ApiResponse::success('Harvest record retrieved successfully.', $this->formatHarvestDetail($harvest));
+        return ApiResponse::success('Harvest record retrieved successfully.', $this->formatHarvestDetail($harvest->load('unit')));
     }
 
     public function update(UpdateHarvestRequest $request, Harvest $harvest)
@@ -103,11 +103,11 @@ class HarvestController extends Controller
     {
         return [
             'id' => $harvest->id,
-            'harvest_date' => $harvest->harvest_date,
-            'quantity' => $harvest->quantity,
-            'unit' => $harvest->unit,
+            'harvest_date' => $harvest->harvest_date->toDateString(),
+            'quantity' => (float) $harvest->quantity,
+            'unit' => $harvest->unit?->symbol, 
             'yield' => $harvest->yield,
-            'expectation_status' => $harvest->expectation_status, 
+            'expectation_status' => $harvest->expectation_status,
             'seed_name' => $harvest->seed_name_snapshot,
             'variety' => $harvest->seed_variety_snapshot,
             'field_name' => $harvest->field_name_snapshot,
@@ -119,12 +119,12 @@ class HarvestController extends Controller
         return [
             'id' => $harvest->id,
             'crop_id' => $harvest->crop_id,
-            'harvest_date' => $harvest->harvest_date,
-            'quantity' => $harvest->quantity,
-            'unit' => $harvest->unit,
+            'harvest_date' => $harvest->harvest_date->toDateString(),
+            'quantity' => (float) $harvest->quantity,
+            'unit' => $harvest->unit?->symbol, 
             'yield_per_meter_square' => $harvest->yield,
-            'expectation_status' => $harvest->expectation_status, 
-            'notes' => $harvest->notes,                          
+            'expectation_status' => $harvest->expectation_status,
+            'notes' => $harvest->notes,
             'snapshot_details' => [
                 'field_name' => $harvest->field_name_snapshot,
                 'soil_type' => $harvest->soil_type_snapshot,
