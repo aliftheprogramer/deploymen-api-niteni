@@ -18,8 +18,6 @@ services:
       - storage_volume:/var/www/html/storage
     env_file:
       - ./.env
-    networks:
-      - default
 
   #--- Layanan Web Server Nginx ---
   nginx:
@@ -29,7 +27,7 @@ services:
     container_name: poktani-nginx-prod
     restart: unless-stopped
     ports:
-      - "81:80"
+      - "8001:80"
     volumes:
       # Nginx me-mount volume KODE yang sama, tapi dalam mode read-only.
       - poktani-app-code:/var/www/html:ro
@@ -37,8 +35,6 @@ services:
       - storage_volume:/var/www/html/storage:ro
     depends_on:
       - app
-    networks:
-      - default
 
   #--- Layanan Database PostgreSQL ---
   db:
@@ -53,8 +49,6 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - poktani-db-data-prod:/var/lib/postgresql/data
-    networks:
-      - default
 
 #--- Jaringan Docker ---
 networks:

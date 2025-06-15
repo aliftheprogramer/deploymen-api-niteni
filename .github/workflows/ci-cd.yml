@@ -87,6 +87,7 @@ jobs:
 
           echo '>>> Restart Containers...'
           docker compose -f docker-compose.prod.yml down
+          docker volume rm poktani-app-code # remove old base code
           docker compose -f docker-compose.prod.yml up --build -d
 
           echo '>>> Caching configuration...'
