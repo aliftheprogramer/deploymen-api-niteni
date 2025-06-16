@@ -34,9 +34,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'phone_number',
-        'role', // Role can now be filled on create
-        'address',
+        'phone_number', // <-- Tambahkan ini
+        'role',         // <-- Tambahkan ini
+        'address',      // <-- Tambahkan ini
     ];
 
     /**

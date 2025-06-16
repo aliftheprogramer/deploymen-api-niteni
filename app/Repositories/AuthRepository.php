@@ -8,12 +8,17 @@ class AuthRepository
 {
     /**
      * Membuat user baru di database.
-     *
-     * @param array $data Data user yang akan dibuat.
-     * @return User
      */
     public function createUser(array $data): User
     {
         return User::create($data);
+    }
+
+    /**
+     * Memperbarui data pengguna.
+     */
+    public function updateUser(User $user, array $data): bool
+    {
+        return $user->update($data);
     }
 }

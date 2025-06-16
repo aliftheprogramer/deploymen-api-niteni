@@ -17,10 +17,8 @@ class AuthService
         $this->authRepository = $authRepository;
     }
 
-
     /**
-     * Handles the public registration logic (as a Farmer) and creates a token.
-     * @return array Returns user data and token.
+     * Menangani logika registrasi user baru.
      */
     public function registerFarmer(array $data): array
     {
@@ -35,10 +33,9 @@ class AuthService
             'token' => $token
         ];
     }
-    
+
     /**
-     * Handles the registration logic for special roles (Admin, Partner) and creates a token.
-     * @return array Returns user data and token.
+     * Menangani logika registrasi untuk peran khusus.
      */
     public function createSpecialUser(array $data): array
     {
@@ -54,10 +51,7 @@ class AuthService
     }
 
     /**
-     * Handles user login logic.
-     *
-     * @param array $credentials The credentials for login.
-     * @return array|null Returns user data and token on success, null on failure.
+     * Menangani logika login user.
      */
     public function login(array $credentials): ?array
     {
@@ -76,13 +70,22 @@ class AuthService
 
     /**
      * Menangani logika logout user.
-     *
-     * @param Request $request Request yang masuk.
-     * @return bool
      */
     public function logout(Request $request): bool
     {
-        // Revoke token yang digunakan untuk request saat ini
         return $request->user()->currentAccessToken()->delete();
+    }
+    
+    /**
+     * Menangani logika pembaruan profil pengguna.
+     */
+    public function updateProfile(User $user, array $data): bool
+    {
+        // Jika password baru diberikan, hash password tersebut.
+        if (isset($data['password'])) {
+            $data['password'] = Hash::make($data['password']);
+        }
+
+        return $this->authRepository->updateUser($user, $data);
     }
 }

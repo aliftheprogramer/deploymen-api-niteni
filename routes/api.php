@@ -12,16 +12,18 @@ use App\Http\Controllers\Api\UnitController;
 use App\Models\User;
 
 Route::prefix('auth')->group(function () {
+    // Rute publik
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
 
+    // Rute yang dilindungi (harus login)
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
-
-        // Example of role middleware using constants
-        // ->middleware('role:' . User::ROLE_PARTNER)
-        Route::post('/register-special', [AuthController::class, 'registerSpecialUser']);
+        Route::put('/me', [AuthController::class, 'updateProfile']); // <-- RUTE BARU
+        
+        Route::post('/register-special', [AuthController::class, 'registerSpecialUser'])
+             ->middleware('can:create,App\Models\User'); // Contoh otorisasi
     });
 });
 

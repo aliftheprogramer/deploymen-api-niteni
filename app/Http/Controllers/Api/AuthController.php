@@ -7,9 +7,12 @@ use Illuminate\Http\Request;
 use App\Services\AuthService;
 use App\Helpers\ApiResponse;
 use App\Http\Resources\UserResource;
+use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Requests\RegisterRequest; // <-- Impor request baru
+use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule; 
-use App\Models\User; 
 
 class AuthController extends Controller
 {
@@ -19,38 +22,28 @@ class AuthController extends Controller
     {
         $this->authService = $authService;
     }
-    
+
     /**
-     * Endpoint for public user registration (as a Farmer).
+     * Endpoint untuk registrasi user.
+     * PERUBAHAN: Menggunakan RegisterRequest untuk validasi otomatis.
      */
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'password' => 'required|string|min:8|confirmed',
-            'email' => 'nullable|string|email|max:255|unique:users',
-            'phone_number' => 'required|string|unique:users,phone_number',
-            'address' => 'required|string|max:1000',
-        ]);
-
-        if ($validator->fails()) {
-            return ApiResponse::validationError($validator->errors());
-        }
-
         try {
-            $result = $this->authService->registerFarmer($validator->validated());
+            $result = $this->authService->registerFarmer($request->validated());
             return ApiResponse::created([
                 'access_token' => $result['token'],
                 'token_type' => 'Bearer',
                 'user' => new UserResource($result['user'])
-            ], 'Registration as a farmer was successful.');
+            ], 'Registrasi berhasil.');
         } catch (\Exception $e) {
-            return ApiResponse::error('An error occurred during registration.', null, 500);
+            // Sebaiknya log error di sini: Log::error($e->getMessage());
+            return ApiResponse::error('Terjadi kesalahan saat registrasi.', null, 500);
         }
     }
 
     /**
-     * Endpoint for special user registration (by a Partner).
+     * Endpoint untuk registrasi peran khusus.
      */
     public function registerSpecialUser(Request $request)
     {
@@ -65,26 +58,26 @@ class AuthController extends Controller
         if ($validator->fails()) {
             return ApiResponse::validationError($validator->errors());
         }
-        
+
         try {
             $result = $this->authService->createSpecialUser($validator->validated());
             return ApiResponse::created([
                 'access_token' => $result['token'],
                 'token_type' => 'Bearer',
                 'user' => new UserResource($result['user'])
-            ], 'User with a special role was created successfully.');
+            ], 'User dengan peran khusus berhasil dibuat.');
         } catch (\Exception $e) {
-            return ApiResponse::error('An error occurred while creating the user.', null, 500);
+            return ApiResponse::error('Terjadi kesalahan saat membuat user.', null, 500);
         }
     }
 
     /**
-     * Login endpoint for users (using email or phone number).
+     * Endpoint untuk login.
      */
     public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'identifier' => 'required|string', // Can be email or phone number
+            'identifier' => 'required|string',
             'password' => 'required|string',
         ]);
 
@@ -92,24 +85,20 @@ class AuthController extends Controller
             return ApiResponse::validationError($validator->errors());
         }
 
-        $credentials = $request->only('identifier', 'password');
+        $loginField = filter_var($request->identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone_number';
 
-        // Determine the login field (email or phone_number)
-        $loginField = filter_var($credentials['identifier'], FILTER_VALIDATE_EMAIL) ? 'email' : 'phone_number';
-
-        // Prepare credentials for Auth::attempt
         $authCredentials = [
-            $loginField => $credentials['identifier'],
-            'password' => $credentials['password']
+            $loginField => $request->identifier,
+            'password' => $request->password
         ];
 
         $result = $this->authService->login($authCredentials);
 
         if (!$result) {
-            return ApiResponse::unauthorized('Login credentials do not match our records.');
+            return ApiResponse::unauthorized('Kredensial login tidak cocok.');
         }
 
-        return ApiResponse::success('Login successful.', [
+        return ApiResponse::success('Login berhasil.', [
             'access_token' => $result['token'],
             'token_type' => 'Bearer',
             'user' => new UserResource($result['user'])
@@ -131,5 +120,17 @@ class AuthController extends Controller
     public function me(Request $request)
     {
         return ApiResponse::success('Data user berhasil diambil.', new UserResource($request->user()));
+    }
+
+    /**
+     * Endpoint untuk memperbarui profil user yang sedang login.
+     */
+    public function updateProfile(UpdateProfileRequest $request)
+    {
+        $user = $request->user();
+        
+        $this->authService->updateProfile($user, $request->validated());
+
+        return ApiResponse::success('Profil berhasil diperbarui.', new UserResource($user->fresh()));
     }
 }
