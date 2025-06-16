@@ -21,58 +21,22 @@ class HarvestController extends Controller
         $this->harvestService = $harvestService;
     }
 
-    /**
-     * Endpoint baru untuk mengambil daftar semua riwayat panen milik user.
-     */
     public function history(Request $request)
     {
-        $perPage = $request->get('per_page', 15);
-        $harvestsPaginator = $this->harvestService->getHarvestHistory($perPage);
+        $harvestsPaginator = $this->harvestService->getHarvestHistory($request);
 
-        $transformedData = $harvestsPaginator->getCollection()->map(function ($harvest) {
+        $transformedItems = collect($harvestsPaginator->items())->map(function ($harvest) {
             return $this->formatHarvestSummary($harvest);
         });
 
-        return ApiResponse::success('Harvest history retrieved successfully.', [
-            'data' => $transformedData,
-            'pagination' => [
-                'total' => $harvestsPaginator->total(),
-                'per_page' => $harvestsPaginator->perPage(),
-                'current_page' => $harvestsPaginator->currentPage(),
-                'last_page' => $harvestsPaginator->lastPage(),
-            ]
-        ]);
-    }
-
-    public function index(Request $request, Crop $crop)
-    {
-        Gate::authorize('viewAny', $crop);
-
-        $perPage = $request->get('per_page', 15);
-        $harvestsPaginator = $this->harvestService->getHarvestsForCrop($crop, $perPage);
-        
-        $transformedData = $harvestsPaginator->getCollection()->map(function ($harvest) {
-            return $this->formatHarvestSummary($harvest);
-        });
-
-        return ApiResponse::success('Harvest records retrieved successfully.', [
-            'data' => $transformedData,
-            'pagination' => [
-                'total' => $harvestsPaginator->total(),
-                'per_page' => $harvestsPaginator->perPage(),
-                'current_page' => $harvestsPaginator->currentPage(),
-                'last_page' => $harvestsPaginator->lastPage(),
-            ]
-        ]);
+        return ApiResponse::cursor($harvestsPaginator, $transformedItems, 'Harvest history retrieved successfully.');
     }
 
     public function store(StoreHarvestRequest $request, Crop $crop)
     {
         Gate::authorize('create', [Harvest::class, $crop]);
-
         $harvest = $this->harvestService->createHarvest($crop, $request->validated());
-
-        return ApiResponse::created($this->formatHarvestSummary($harvest), 'Harvest record created successfully.');
+        return ApiResponse::created($this->formatHarvestDetail($harvest->load('unit')), 'Harvest record created successfully.');
     }
 
     public function show(Harvest $harvest)
@@ -84,18 +48,14 @@ class HarvestController extends Controller
     public function update(UpdateHarvestRequest $request, Harvest $harvest)
     {
         Gate::authorize('update', $harvest);
-
         $updatedHarvest = $this->harvestService->updateHarvest($harvest, $request->validated());
-
-        return ApiResponse::success('Harvest record updated successfully.', $this->formatHarvestSummary($updatedHarvest));
+        return ApiResponse::success('Harvest record updated successfully.', $this->formatHarvestDetail($updatedHarvest->load('unit')));
     }
 
     public function destroy(Harvest $harvest)
     {
         Gate::authorize('delete', $harvest);
-
         $this->harvestService->deleteHarvest($harvest);
-
         return ApiResponse::success('Harvest record deleted successfully.');
     }
 
@@ -104,8 +64,8 @@ class HarvestController extends Controller
         return [
             'id' => $harvest->id,
             'harvest_date' => $harvest->harvest_date,
-            'quantity' => (float) $harvest->quantity,
-            'unit' => $harvest->unit?->symbol, 
+            'quantity' => $harvest->quantity,
+            'unit' => $harvest->unit?->symbol,
             'yield' => $harvest->yield,
             'expectation_status' => $harvest->expectation_status,
             'seed_name' => $harvest->seed_name_snapshot,
@@ -120,8 +80,8 @@ class HarvestController extends Controller
             'id' => $harvest->id,
             'crop_id' => $harvest->crop_id,
             'harvest_date' => $harvest->harvest_date,
-            'quantity' => (float) $harvest->quantity,
-            'unit' => $harvest->unit?->symbol, 
+            'quantity' => $harvest->quantity,
+            'unit' => $harvest->unit?->symbol,
             'yield_per_meter_square' => $harvest->yield,
             'expectation_status' => $harvest->expectation_status,
             'notes' => $harvest->notes,

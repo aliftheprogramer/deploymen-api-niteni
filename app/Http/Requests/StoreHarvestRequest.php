@@ -18,7 +18,7 @@ class StoreHarvestRequest extends FormRequest
         return [
             'harvest_date' => 'required|date',
             'quantity' => 'required|numeric|min:0',
-            'unit_id' => 'required|exists:units,id', // <-- PERUBAHAN
+            'unit_id' => 'required|exists:units,id',
             'expectation_status' => ['required', Rule::in(Harvest::EXPECTATION_STATUSES)],
             'notes' => 'nullable|string',
         ];

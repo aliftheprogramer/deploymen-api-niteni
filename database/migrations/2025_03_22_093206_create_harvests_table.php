@@ -12,10 +12,13 @@ return new class extends Migration
         Schema::create('harvests', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('crop_id');
+            $table->unsignedBigInteger('unit_id');
             $table->date('harvest_date');
             $table->decimal('quantity', 10, 2);
-            $table->unsignedBigInteger('unit_id');
-            
+            $table->decimal('yield', 10, 4)->comment('Hasil panen per meter persegi');
+            $table->string('expectation_status', 50)->comment("Contoh: 'met', 'not_met'");
+            $table->text('notes')->nullable();
+
             // --- Kolom Snapshot ---
             $table->string('field_name_snapshot');
             $table->string('soil_type_snapshot')->nullable();
@@ -28,11 +31,6 @@ return new class extends Migration
             $table->string('seed_name_snapshot');
             $table->string('seed_variety_snapshot')->nullable();
             $table->string('coordinator_name_snapshot')->nullable();
-            $table->decimal('yield', 10, 4)->comment('Hasil panen per meter persegi');
-            
-            // --- Kolom Baru untuk Status Harapan ---
-            $table->enum('expectation_status', Harvest::EXPECTATION_STATUSES)->comment('Status harapan hasil panen');
-            $table->text('notes')->nullable()->comment('Catatan dari petani terkait hasil panen');
             
             $table->timestamps();
 

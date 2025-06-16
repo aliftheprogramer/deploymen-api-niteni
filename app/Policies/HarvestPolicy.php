@@ -8,11 +8,6 @@ use App\Models\Harvest;
 
 class HarvestPolicy
 {
-    public function viewAny(User $user, Crop $crop): bool
-    {
-        return $user->id === $crop->field->user_id;
-    }
-
     public function view(User $user, Harvest $harvest): bool
     {
         return $user->id === $harvest->crop->field->user_id;

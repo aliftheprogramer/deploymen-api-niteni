@@ -18,7 +18,7 @@ class UpdateHarvestRequest extends FormRequest
         return [
             'harvest_date' => 'sometimes|required|date',
             'quantity' => 'sometimes|required|numeric|min:0',
-            'unit_id' => 'sometimes|required|exists:units,id', // <-- PERUBAHAN
+            'unit_id' => 'sometimes|required|exists:units,id',
             'expectation_status' => ['sometimes', 'required', Rule::in(Harvest::EXPECTATION_STATUSES)],
             'notes' => 'sometimes|nullable|string',
         ];

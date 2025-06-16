@@ -20,9 +20,12 @@ class Harvest extends Model
 
     protected $fillable = [
         'crop_id',
+        'unit_id',
         'harvest_date',
         'quantity',
-        'unit_id', // <-- PERUBAHAN
+        'yield',
+        'expectation_status',
+        'notes',
         'field_name_snapshot',
         'soil_type_snapshot',
         'latitude_snapshot',
@@ -34,9 +37,6 @@ class Harvest extends Model
         'seed_name_snapshot',
         'seed_variety_snapshot',
         'coordinator_name_snapshot',
-        'yield',
-        'expectation_status',
-        'notes',
     ];
 
     protected function casts(): array
@@ -44,18 +44,18 @@ class Harvest extends Model
         return [
             'harvest_date' => 'date',
             'quantity' => 'float',
-            'field_land_area_snapshot' => 'float',
             'yield' => 'float',
+            'field_land_area_snapshot' => 'float',
         ];
     }
     
     public function crop(): BelongsTo
     {
-        return $this->belongsTo(Crop::class);
+        return $this->belongsTo(Crop::class, 'crop_id', 'id');
     }
 
     public function unit(): BelongsTo
     {
-        return $this->belongsTo(Unit::class);
+        return $this->belongsTo(Unit::class, 'unit_id', 'id');
     }
 }

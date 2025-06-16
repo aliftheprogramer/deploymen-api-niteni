@@ -5,7 +5,8 @@ namespace App\Services;
 use App\Repositories\HarvestRepository;
 use App\Models\Crop;
 use App\Models\Harvest;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Http\Request;
 
 class HarvestService
 {
@@ -16,14 +17,9 @@ class HarvestService
         $this->harvestRepository = $harvestRepository;
     }
 
-    public function getHarvestHistory(int $perPage = 15): LengthAwarePaginator
+    public function getHarvestHistory(Request $request): CursorPaginator
     {
-        return $this->harvestRepository->getHistoryForUserPaginated($perPage);
-    }
-
-    public function getHarvestsForCrop(Crop $crop, int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->harvestRepository->getForCropPaginated($crop, $perPage);
+        return $this->harvestRepository->getHistoryForUserCursorPaginated($request);
     }
 
     public function createHarvest(Crop $crop, array $data): Harvest
@@ -31,7 +27,6 @@ class HarvestService
         $crop->load(['field', 'seed', 'coordinator']);
 
         $snapshotData = [
-            'crop_id' => $crop->id,
             'field_name_snapshot' => $crop->field->name,
             'soil_type_snapshot' => $crop->field->soil_type,
             'latitude_snapshot' => $crop->field->latitude,
@@ -45,15 +40,13 @@ class HarvestService
             'coordinator_name_snapshot' => $crop->coordinator?->name,
         ];
         
-        // --- Logika Kalkulasi Yield ---
         $landArea = (float) $snapshotData['field_land_area_snapshot'];
         $quantity = (float) $data['quantity'];
         $yield = ($landArea > 0) ? ($quantity / $landArea) : 0;
         
         $snapshotData['yield'] = $yield;
-        // --- Akhir Logika Kalkulasi ---
-
         $fullData = array_merge($data, $snapshotData);
+        $fullData['crop_id'] = $crop->id;
 
         return $this->harvestRepository->create($fullData);
     }
