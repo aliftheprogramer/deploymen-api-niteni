@@ -17,6 +17,9 @@ class FieldService
         $this->fieldRepository = $fieldRepository;
     }
 
+    /**
+     * Mengambil semua field dengan Cursor Pagination.
+     */
     public function getAllFieldsCursor(Request $request): CursorPaginator
     {
         $perPage = (int) $request->get('per_page', 15);
