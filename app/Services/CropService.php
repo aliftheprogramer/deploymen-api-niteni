@@ -5,7 +5,8 @@ namespace App\Services;
 use App\Repositories\CropRepository;
 use App\Models\Field;
 use App\Models\Crop;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Http\Request;
 
 class CropService
 {
@@ -16,9 +17,9 @@ class CropService
         $this->cropRepository = $cropRepository;
     }
 
-    public function getCropsForField(Field $field, int $perPage = 15): LengthAwarePaginator
+    public function getCropsForField(Field $field, Request $request): CursorPaginator
     {
-        return $this->cropRepository->getForFieldPaginated($field, $perPage);
+        return $this->cropRepository->getForFieldCursorPaginated($field, $request);
     }
 
     public function createCrop(array $data): Crop
@@ -33,8 +34,6 @@ class CropService
 
     public function deleteCrop(Crop $crop): bool
     {
-        // Di masa depan, Anda bisa menambahkan logika di sini,
-        // seperti memastikan tidak ada panen yang tercatat sebelum menghapus.
         return $this->cropRepository->delete($crop);
     }
 }

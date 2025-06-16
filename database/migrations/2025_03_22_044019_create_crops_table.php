@@ -6,14 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('crops', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('field_id')->nullable();
+            $table->unsignedBigInteger('field_id');
             $table->unsignedBigInteger('seed_id');
             $table->unsignedBigInteger('field_coordinator_id')->nullable();
             $table->date('planting_date');
@@ -27,9 +24,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('crops');

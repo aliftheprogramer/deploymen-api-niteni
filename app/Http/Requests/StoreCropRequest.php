@@ -8,7 +8,6 @@ class StoreCropRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Otorisasi ditangani oleh Policy.
         return true;
     }
 
