@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('category');
             $table->string('brand')->nullable();
-            $table->decimal('price', 12, 2)->comment('Harga per unit referensi, misal per kg atau per L');
+            $table->decimal('price', 12, 2)->comment('Harga referensi per satuan standar, misal per kg atau per L');
             $table->timestamps();
         });
     }

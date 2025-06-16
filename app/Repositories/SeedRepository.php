@@ -3,21 +3,14 @@
 namespace App\Repositories;
 
 use App\Models\Seed;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Http\Request;
 
 class SeedRepository
 {
-    /**
-     * Mengambil semua data benih dengan paginasi dan pencarian.
-     *
-     * @param Request $request
-     * @param int $perPage
-     * @return LengthAwarePaginator
-     */
-    public function getAllPaginated(Request $request, int $perPage = 15): LengthAwarePaginator
+    public function getAllCursorPaginated(Request $request, int $perPage = 15): CursorPaginator
     {
-        $query = Seed::query();
+        $query = Seed::query()->with('unit');
 
         if ($request->has('search')) {
             $searchTerm = $request->input('search');
@@ -28,29 +21,29 @@ class SeedRepository
             });
         }
 
-        return $query->latest()->paginate($perPage);
+        // Urutkan berdasarkan kolom yang diizinkan
+        $sortBy = $request->input('sort_by', 'id');
+        $sortOrder = $request->input('sort_order', 'asc');
+        $allowedSorts = ['name', 'brand', 'price', 'created_at'];
+
+        if (in_array($sortBy, $allowedSorts) && in_array($sortOrder, ['asc', 'desc'])) {
+            $query->orderBy($sortBy, $sortOrder);
+        }
+
+        return $query->orderBy('id', 'asc')->cursorPaginate($perPage);
     }
 
-    /**
-     * Membuat data benih baru.
-     */
     public function create(array $data): Seed
     {
         return Seed::create($data);
     }
 
-    /**
-     * Memperbarui data benih yang ada.
-     */
     public function update(Seed $seed, array $data): Seed
     {
         $seed->update($data);
         return $seed;
     }
 
-    /**
-     * Menghapus data benih.
-     */
     public function delete(Seed $seed): bool
     {
         return $seed->delete();

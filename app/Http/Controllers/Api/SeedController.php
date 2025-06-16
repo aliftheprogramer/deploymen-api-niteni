@@ -24,21 +24,14 @@ class SeedController extends Controller
     {
         Gate::authorize('viewAny', Seed::class);
         
+        // Cukup teruskan request, service akan menangani parameter per_page
         $seedsPaginator = $this->seedService->getAllSeeds($request);
 
-        $transformedData = $seedsPaginator->getCollection()->map(function ($seed) {
+        $transformedItems = collect($seedsPaginator->items())->map(function ($seed) {
             return $this->formatSeed($seed);
         });
 
-        return ApiResponse::success('Seeds retrieved successfully.', [
-            'data' => $transformedData,
-            'pagination' => [
-                'total' => $seedsPaginator->total(),
-                'per_page' => $seedsPaginator->perPage(),
-                'current_page' => $seedsPaginator->currentPage(),
-                'last_page' => $seedsPaginator->lastPage(),
-            ]
-        ]);
+        return ApiResponse::cursor($seedsPaginator, $transformedItems, 'Seeds retrieved successfully.');
     }
 
     public function store(StoreSeedRequest $request)
@@ -62,7 +55,11 @@ class SeedController extends Controller
     public function destroy(Seed $seed)
     {
         Gate::authorize('delete', $seed);
-        $this->seedService->deleteSeed($seed);
+        try {
+            $this->seedService->deleteSeed($seed);
+        } catch (\Illuminate\Database\QueryException $e) {
+            return ApiResponse::error('Seed cannot be deleted because it is still in use.', null, 409); // 409 Conflict
+        }
         return ApiResponse::success('Seed deleted successfully.');
     }
 
@@ -73,9 +70,9 @@ class SeedController extends Controller
             'name' => $seed->name,
             'brand' => $seed->brand,
             'variety' => $seed->variety,
-            'stock' => (float) $seed->stock,
-            'unit' => $seed->unit->symbol,
-            'price' => (float) $seed->price,
+            'stock' => $seed->stock,
+            'unit' => $seed->relationLoaded('unit') ? $seed->unit->symbol : null,
+            'price' => $seed->price,
             'created_at' => $seed->created_at,
         ];
     }

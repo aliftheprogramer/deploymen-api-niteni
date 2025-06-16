@@ -10,11 +10,6 @@ class Seed extends Model
 {
     use HasFactory;
     
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'name',
         'brand',
@@ -24,16 +19,11 @@ class Seed extends Model
         'price',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'stock' => 'decimal:2',
-            'price' => 'decimal:2',
+            'stock' => 'float',
+            'price' => 'float',
         ];
     }
 
@@ -42,6 +32,6 @@ class Seed extends Model
      */
     public function unit(): BelongsTo
     {
-        return $this->belongsTo(Unit::class);
+        return $this->belongsTo(Unit::class, 'unit_id', 'id');
     }
 }

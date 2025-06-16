@@ -8,7 +8,6 @@ class UpdateNutrientRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Otorisasi ditangani oleh policy yang di-binding ke model
         return $this->user()->can('update', $this->route('nutrient'));
     }
 
@@ -19,7 +18,6 @@ class UpdateNutrientRequest extends FormRequest
             'category' => 'sometimes|required|string|in:pupuk,pestisida,fungisida,herbisida',
             'brand' => 'sometimes|nullable|string|max:100',
             'price' => 'sometimes|required|numeric|min:0',
-            'unit' => 'sometimes|required|string|max:50',
         ];
     }
 }

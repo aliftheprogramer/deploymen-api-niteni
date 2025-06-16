@@ -55,9 +55,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/crop-nutrients/{cropNutrient}', [CropNutrientController::class, 'destroy']);
 
     // Nutrient
-    Route::apiResource('nutrients', NutrientController::class)->except(['store', 'update']);
+    Route::get('/nutrients', [NutrientController::class, 'index']);
     Route::post('/nutrients', [NutrientController::class, 'store']);
-    Route::post('/nutrients/{nutrient}', [NutrientController::class, 'update']);
+    Route::get('/nutrients/{nutrient}', [NutrientController::class, 'show']);
+    Route::put('/nutrients/{nutrient}', [NutrientController::class, 'update']);
+    Route::delete('/nutrients/{nutrient}', [NutrientController::class, 'destroy']);
 
     // Seed
     Route::get('/seeds', [SeedController::class, 'index']);

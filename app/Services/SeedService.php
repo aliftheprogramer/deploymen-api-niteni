@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Repositories\SeedRepository;
 use App\Models\Seed;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Http\Request;
 
 class SeedService
@@ -16,10 +16,11 @@ class SeedService
         $this->seedRepository = $seedRepository;
     }
 
-    public function getAllSeeds(Request $request): LengthAwarePaginator
+    public function getAllSeeds(Request $request): CursorPaginator
     {
-        $perPage = $request->get('per_page', 15);
-        return $this->seedRepository->getAllPaginated($request, $perPage);
+        // Ambil per_page dari request dengan nilai default 15
+        $perPage = (int) $request->get('per_page', 15);
+        return $this->seedRepository->getAllCursorPaginated($request, $perPage);
     }
 
     public function createSeed(array $data): Seed

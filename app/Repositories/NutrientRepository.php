@@ -3,23 +3,15 @@
 namespace App\Repositories;
 
 use App\Models\Nutrient;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Http\Request;
 
 class NutrientRepository
 {
-    /**
-     * Mengambil semua data nutrien dengan paginasi dan pencarian.
-     *
-     * @param Request $request
-     * @param int $perPage
-     * @return LengthAwarePaginator
-     */
-    public function getAllPaginated(Request $request, int $perPage = 15): LengthAwarePaginator
+    public function getAllCursorPaginated(Request $request, int $perPage = 15): CursorPaginator
     {
         $query = Nutrient::query();
 
-        // Terapkan filter pencarian jika ada
         if ($request->has('search')) {
             $searchTerm = $request->input('search');
             $query->where(function ($q) use ($searchTerm) {
@@ -29,39 +21,28 @@ class NutrientRepository
             });
         }
 
-        return $query->latest()->paginate($perPage);
+        $sortBy = $request->input('sort_by', 'id');
+        $sortOrder = $request->input('sort_order', 'asc');
+        $allowedSorts = ['name', 'category', 'brand', 'price', 'created_at'];
+
+        if (in_array($sortBy, $allowedSorts) && in_array($sortOrder, ['asc', 'desc'])) {
+            $query->orderBy($sortBy, $sortOrder);
+        }
+
+        return $query->orderBy('id', 'asc')->cursorPaginate($perPage);
     }
 
-    /**
-     * Membuat data nutrien baru.
-     *
-     * @param array $data
-     * @return Nutrient
-     */
     public function create(array $data): Nutrient
     {
         return Nutrient::create($data);
     }
 
-    /**
-     * Memperbarui data nutrien yang ada.
-     *
-     * @param Nutrient $nutrient
-     * @param array $data
-     * @return Nutrient
-     */
     public function update(Nutrient $nutrient, array $data): Nutrient
     {
         $nutrient->update($data);
         return $nutrient;
     }
 
-    /**
-     * Menghapus data nutrien.
-     *
-     * @param Nutrient $nutrient
-     * @return bool
-     */
     public function delete(Nutrient $nutrient): bool
     {
         return $nutrient->delete();

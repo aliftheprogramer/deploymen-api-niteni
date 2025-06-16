@@ -17,12 +17,12 @@ return new class extends Migration
             $table->string('name');
             $table->string('brand')->nullable();
             $table->string('variety')->nullable();
-            $table->unsignedBigInteger('unit_id'); 
-            $table->decimal('stock', 10, 2)->nullable();
-            $table->decimal('price', 12, 2)->comment('Harga per unit');
+            $table->decimal('stock', 10, 2)->default(0);
+            $table->unsignedBigInteger('unit_id');
+            $table->decimal('price', 12, 2)->comment('Harga per satuan unit');
             $table->timestamps();
 
-            $table->foreign('unit_id')->references('id')->on('units'); 
+            $table->foreign('unit_id')->references('id')->on('units')->onDelete('restrict');
         });
     }
 

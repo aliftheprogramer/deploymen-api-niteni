@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Repositories\NutrientRepository;
 use App\Models\Nutrient;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Http\Request;
 
 class NutrientService
@@ -16,10 +16,10 @@ class NutrientService
         $this->nutrientRepository = $nutrientRepository;
     }
 
-    public function getAllNutrients(Request $request): LengthAwarePaginator
+    public function getAllNutrients(Request $request): CursorPaginator
     {
-        $perPage = $request->get('per_page', 15);
-        return $this->nutrientRepository->getAllPaginated($request, $perPage);
+        $perPage = (int) $request->get('per_page', 15);
+        return $this->nutrientRepository->getAllCursorPaginated($request, $perPage);
     }
 
     public function createNutrient(array $data): Nutrient
