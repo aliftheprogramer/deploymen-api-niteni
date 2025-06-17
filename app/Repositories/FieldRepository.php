@@ -28,11 +28,12 @@ class FieldRepository
             $sortOrder = 'asc';
         }
 
-        $query = Auth::user()->fields()->with('user');
+        // PERUBAHAN: Menambahkan 'crops.harvests' dan 'crops.seed' ke with()
+        // untuk efisiensi saat mencari active_crop di controller.
+        $query = Auth::user()->fields()->with(['user', 'crops.harvests', 'crops.seed']);
 
         // --- Logika Search ---
         if ($searchTerm) {
-            // PERBAIKAN: Menggunakan whereRaw dengan LOWER() untuk pencarian case-insensitive
             $lowerSearchTerm = strtolower($searchTerm);
             $query->where(function ($q) use ($lowerSearchTerm) {
                 $q->whereRaw('LOWER(name) LIKE ?', ["%{$lowerSearchTerm}%"])

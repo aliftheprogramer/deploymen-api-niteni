@@ -36,7 +36,6 @@ class FieldController extends Controller
             return $this->formatFieldBasic($field);
         });
 
-        // PERUBAHAN: Menggunakan helper paginasi yang konsisten
         return ApiResponse::cursor($fieldsPaginator, $transformedItems, 'Fields retrieved successfully.');
     }
 
@@ -79,6 +78,13 @@ class FieldController extends Controller
 
     private function formatFieldBasic(Field $field): array
     {
+        // Cari tanaman aktif (yang terbaru dan belum punya catatan panen)
+        $activeCrop = $field->relationLoaded('crops')
+            ? $field->crops->sortByDesc('planting_date')->first(function ($crop) {
+                return $crop->harvests->isEmpty();
+            })
+            : null;
+
          return [
             'id' => $field->id,
             'name' => $field->name,
@@ -90,6 +96,11 @@ class FieldController extends Controller
                 'district' => $field->district,
             ],
             'soil_type' => $field->soil_type,
+            'active_crop' => $activeCrop ? [ // <-- DATA TANAMAN AKTIF DITAMBAHKAN
+                'id' => $activeCrop->id,
+                'planting_date' => $activeCrop->planting_date,
+                'seed_name' => $activeCrop->seed?->name,
+            ] : null,
         ];
     }
     
