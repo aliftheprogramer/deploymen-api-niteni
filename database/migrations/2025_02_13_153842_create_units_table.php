@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('units', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique()->comment('Nama lengkap unit, cth: Kilogram');
-            $table->string('symbol')->unique()->comment('Simbol unit, cth: kg');
+            $table->string('name')->unique();
+            $table->string('symbol')->unique();
             $table->timestamps();
         });
     }

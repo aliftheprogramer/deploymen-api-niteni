@@ -11,15 +11,15 @@ return new class extends Migration
         Schema::create('crops', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('field_id');
-            $table->unsignedBigInteger('seed_id');
+            $table->unsignedBigInteger('nursery_id');
             $table->unsignedBigInteger('field_coordinator_id')->nullable();
             $table->date('planting_date');
-            $table->decimal('seed_quantity', 10, 2)->comment('Jumlah benih yang ditanam');
+            $table->decimal('plant_quantity', 10, 2);
+            $table->string('status', 50)->default('active');
             $table->timestamps();
 
-            // Definisi Foreign Key Manual
             $table->foreign('field_id')->references('id')->on('fields')->onDelete('cascade');
-            $table->foreign('seed_id')->references('id')->on('seeds')->onDelete('restrict');
+            $table->foreign('nursery_id')->references('id')->on('nurseries')->onDelete('cascade');
             $table->foreign('field_coordinator_id')->references('id')->on('users')->onDelete('set null');
         });
     }

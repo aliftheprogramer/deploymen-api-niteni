@@ -14,18 +14,17 @@ return new class extends Migration
         Schema::create('fields', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
-            $table->string('name'); 
-            $table->decimal('land_area', 10, 2)->comment('Luas lahan dalam satuan meter persegi');
+            $table->string('name');
+            $table->decimal('land_area', 10, 2);
+            $table->string('soil_type')->nullable();
             $table->string('latitude')->nullable();
             $table->string('longitude')->nullable();
+            $table->string('sub_village')->nullable();
+            $table->string('village');
+            $table->string('district');
             $table->string('picture')->nullable();
-            $table->string('sub_village')->nullable()->comment('Dusun/Lingkungan');
-            $table->string('village')->comment('Desa/Kelurahan');
-            $table->string('district')->comment('Kecamatan');
-            $table->string('soil_type')->nullable()->comment('Jenis tanah');
             $table->timestamps();
 
-            // Definisi Foreign Key Manual
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }

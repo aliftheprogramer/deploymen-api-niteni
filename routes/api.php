@@ -9,7 +9,7 @@ use App\Http\Controllers\Api\CropNutrientController;
 use App\Http\Controllers\Api\NutrientController; 
 use App\Http\Controllers\Api\SeedController; 
 use App\Http\Controllers\Api\UnitController; 
-use App\Models\User;
+use App\Http\Controllers\Api\NurseryController; 
 
 Route::prefix('auth')->group(function () {
     // Rute publik
@@ -75,4 +75,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/units/{unit}', [UnitController::class, 'show']);
     Route::put('/units/{unit}', [UnitController::class, 'update']);
     Route::delete('/units/{unit}', [UnitController::class, 'destroy']);
+
+    // Nursery
+    Route::get('/nurseries', [NurseryController::class, 'index']);
+    Route::post('/nurseries', [NurseryController::class, 'store']);
+    Route::get('/nurseries/{nursery}', [NurseryController::class, 'show']);
+    Route::put('/nurseries/{nursery}', [NurseryController::class, 'update']);
+    Route::delete('/nurseries/{nursery}', [NurseryController::class, 'destroy']);
 });

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('variety')->nullable();
             $table->decimal('stock', 10, 2)->default(0);
             $table->unsignedBigInteger('unit_id');
-            $table->decimal('price', 12, 2)->comment('Harga per satuan unit');
+            $table->decimal('price', 12, 2);
             $table->timestamps();
 
             $table->foreign('unit_id')->references('id')->on('units')->onDelete('restrict');
