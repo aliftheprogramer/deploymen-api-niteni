@@ -46,13 +46,15 @@ Route::middleware('auth:sanctum')->group(function () {
     // Fields
     Route::get('/fields', [FieldController::class, 'index']);
     Route::post('/fields', [FieldController::class, 'store']);
-    Route::get('/fields/{field}', [FieldController::class, 'show'])->where('id', '[0-9]+');
-    // Gunakan POST untuk update agar bisa menangani multipart/form-data (gambar)
-    Route::post('/fields/{field}', [FieldController::class, 'update'])->where('id', '[0-9]+');
-    Route::delete('/fields/{field}', [FieldController::class, 'destroy'])->where('id', '[0-9]+');
+    Route::get('/fields/{field}', [FieldController::class, 'show']);
+    Route::put('/fields/{field}', [FieldController::class, 'update']);
+    Route::delete('/fields/{field}', [FieldController::class, 'destroy']);
 
     // Crop Nutriens
+    Route::get('/crops/{crop}/nutrients', [CropNutrientController::class, 'index']);
     Route::post('/crops/{crop}/nutrients', [CropNutrientController::class, 'store']);
+    Route::get('/crop-nutrients/{cropNutrient}', [CropNutrientController::class, 'show']);
+    Route::put('/crop-nutrients/{cropNutrient}', [CropNutrientController::class, 'update']);
     Route::delete('/crop-nutrients/{cropNutrient}', [CropNutrientController::class, 'destroy']);
 
     // Nutrient

@@ -23,24 +23,15 @@ class CropNutrientController extends Controller
     
     public function index(Request $request, Crop $crop)
     {
-        Gate::authorize('view', $crop);
+        Gate::authorize('update', $crop); // Hanya pemilik yang bisa lihat
 
-        $perPage = $request->get('per_page', 15);
-        $nutrientsPaginator = $this->cropNutrientService->getNutrientsForCrop($crop, $perPage);
+        $nutrientsPaginator = $this->cropNutrientService->getNutrientsForCrop($crop, $request);
 
-        $transformedData = $nutrientsPaginator->getCollection()->map(function ($cn) {
+        $transformedItems = collect($nutrientsPaginator->items())->map(function ($cn) {
             return $this->formatCropNutrient($cn);
         });
 
-        return ApiResponse::success('Nutrient records retrieved successfully.', [
-            'data' => $transformedData,
-            'pagination' => [
-                'total' => $nutrientsPaginator->total(),
-                'per_page' => $nutrientsPaginator->perPage(),
-                'current_page' => $nutrientsPaginator->currentPage(),
-                'last_page' => $nutrientsPaginator->lastPage(),
-            ]
-        ]);
+        return ApiResponse::cursor($nutrientsPaginator, $transformedItems, 'Nutrient records retrieved successfully.');
     }
 
     public function store(StoreCropNutrientRequest $request, Crop $crop)
@@ -61,7 +52,9 @@ class CropNutrientController extends Controller
     public function update(UpdateCropNutrientRequest $request, CropNutrient $cropNutrient)
     {
         Gate::authorize('update', $cropNutrient);
+
         $updated = $this->cropNutrientService->updateNutrientRecord($cropNutrient, $request->validated());
+        
         return ApiResponse::success('Nutrient record updated successfully.', $this->formatCropNutrient($updated->load('unit')));
     }
 
@@ -77,7 +70,7 @@ class CropNutrientController extends Controller
         return [
             'id' => $cn->id,
             'crop_id' => $cn->crop_id,
-            'application_date' => optional($cn->application_date)->toDateString(),
+            'application_date' => $cn->application_date,
             'quantity' => (float) $cn->quantity,
             'unit' => $cn->relationLoaded('unit') ? $cn->unit->symbol : null,
             'nutrient_details' => [

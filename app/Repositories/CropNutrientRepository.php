@@ -4,13 +4,20 @@ namespace App\Repositories;
 
 use App\Models\CropNutrient;
 use App\Models\Crop;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Http\Request;
 
 class CropNutrientRepository
 {
-    public function getForCropPaginated(Crop $crop, int $perPage = 15): LengthAwarePaginator
+    public function getForCropPaginated(Crop $crop, Request $request): CursorPaginator
     {
-        return $crop->cropNutrients()->with('unit')->latest('application_date')->paginate($perPage);
+        $perPage = (int) $request->get('per_page', 15);
+        return $crop->cropNutrients()->with('unit')->latest('application_date')->cursorPaginate($perPage);
+    }
+    
+    public function findById(int $id): ?CropNutrient
+    {
+        return CropNutrient::find($id);
     }
 
     public function create(array $data): CropNutrient
