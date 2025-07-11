@@ -1,66 +1,123 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Poktani - API Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Logo Poktani](https://placehold.co/600x300/2D6A4F/FFFFFF?text=Poktani)
 
-## About Laravel
+Selamat datang di repository backend untuk aplikasi Poktani. Proyek ini menyediakan RESTful API yang kuat dan terstruktur untuk mengelola data pertanian, mulai dari manajemen lahan, persemaian, siklus tanam, hingga pencatatan panen dan penggunaan nutrisi.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Aplikasi ini dibangun dengan arsitektur **Controller-Service-Repository** untuk memastikan kode yang bersih, terorganisir, dan mudah dikelola.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Daftar Isi
+1.  [Fitur Utama](#fitur-utama)
+2.  [Teknologi yang Digunakan](#teknologi-yang-digunakan)
+3.  [Prasyarat](#prasyarat)
+4.  [Instalasi & Setup](#instalasi--setup)
+    -   [Lingkungan Development](#a-lingkungan-development)
+    -   [Lingkungan Production](#b-lingkungan-production)
+5.  [Dokumentasi API](#dokumentasi-api)
+6.  [Menjalankan Tes](#menjalankan-tes)
+7.  [Deployment (CI/CD)](#deployment-cicd)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Fitur Utama
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+-   **Manajemen Pengguna & Otentikasi**: Registrasi multi-peran (`farmer`, `admin`, `partner`), login dengan email atau nomor telepon, dan autentikasi berbasis token menggunakan Laravel Sanctum.
+-   **Manajemen Data Master**: CRUD penuh untuk data referensi seperti Benih (`Seeds`), Nutrisi (`Nutrients`), Satuan (`Units`), dan Jenis Tanah (`Soil Types`).
+-   **Manajemen Lahan (Fields)**: CRUD untuk lahan pertanian, lengkap dengan detail alamat, luas, dan jenis tanah.
+-   **Siklus Pertanian Lengkap**:
+    -   **Persemaian (Nurseries)**: Lacak aktivitas persemaian dari benih hingga menjadi bibit.
+    -   **Penanaman (Crops)**: Catat aktivitas tanam di lahan, baik dari persemaian maupun tanam langsung.
+    -   **Panen (Harvests)**: Catat hasil panen berkali-kali untuk setiap siklus tanam, lengkap dengan data *snapshot* untuk menjaga integritas historis.
+    -   **Penggunaan Nutrisi**: Catat penggunaan pupuk dan pestisida pada setiap tanaman.
+-   **API yang Fleksibel**: Endpoint daftar mendukung paginasi berbasis kursor, pencarian, dan pengurutan.
+-   **Otorisasi Berbasis Peran**: Hak akses untuk setiap aksi dibatasi menggunakan Laravel Policy, memastikan pengguna hanya dapat mengakses data miliknya.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi yang Digunakan
 
-## Laravel Sponsors
+-   **Backend**: Laravel 10
+-   **Database**: PostgreSQL 15
+-   **Kontainerisasi**: Docker & Docker Compose
+-   **Web Server**: Nginx
+-   **CI/CD**: GitHub Actions
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Prasyarat
 
-### Premium Partners
+Sebelum memulai, pastikan Anda telah menginstal perangkat lunak berikut di mesin Anda:
+-   [Docker](https://www.docker.com/get-started)
+-   [Docker Compose](https://docs.docker.com/compose/install/)
+-   [Git](https://git-scm.com/)
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Instalasi & Setup
 
-## Contributing
+Proyek ini menggunakan Docker untuk kedua lingkungan, memastikan konsistensi dan kemudahan setup.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### A. Lingkungan Development
 
-## Code of Conduct
+Setup ini dioptimalkan untuk pengembangan lokal dengan fitur *live-reloading*.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1.  **Clone Repository**
+    ```bash
+    git clone [https://github.com/your-username/poktani-be.git](https://github.com/your-username/poktani-be.git)
+    cd poktani-be
+    ```
 
-## Security Vulnerabilities
+2.  **Buat File `.env`**
+    Salin file `.env.example` menjadi `.env`.
+    ```bash
+    cp .env.example .env
+    ```
+    Pastikan konfigurasi database di `.env` sesuai dengan `docker-compose.yml` untuk development (biasanya `DB_HOST=db`, `DB_PORT=5432`).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+3.  **Atur Variabel UID/GID (Hanya untuk Linux/macOS)**
+    Untuk menghindari masalah izin file, ekspor ID pengguna dan grup Anda.
+    ```bash
+    export UID=$(id -u) && export GID=$(id -g)
+    ```
 
-## License
+4.  **Jalankan Docker Compose**
+    Bangun image dan jalankan semua layanan.
+    ```bash
+    docker compose up -d --build
+    ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+5.  **Instal Dependensi & Jalankan Migrasi**
+    Masuk ke dalam kontainer `app` untuk menjalankan perintah Artisan.
+    ```bash
+    docker compose exec app composer install
+    docker compose exec app php artisan key:generate
+    docker compose exec app php artisan migrate:fresh --seed
+    ```
+
+6.  **Selesai!** Aplikasi Anda sekarang berjalan di `http://localhost:8000`.
+
+### B. Lingkungan Production
+
+Setup ini menggunakan image Docker yang teroptimalkan dan konfigurasi yang aman.
+
+1.  **Buat File `.env.prod`**
+    Di server produksi Anda, buat file `.env.prod` dengan konfigurasi yang sesuai (misalnya, `APP_ENV=production`, `APP_DEBUG=false`, dan kredensial database produksi).
+
+2.  **Jalankan Docker Compose**
+    Gunakan file `docker-compose.prod.yml` untuk menjalankan aplikasi.
+    ```bash
+    docker compose -f docker-compose.prod.yml up -d --build
+    ```
+
+3.  **Jalankan Migrasi & Optimasi (jika tidak menggunakan CI/CD)**
+    ```bash
+    docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+    docker compose -f docker-compose.prod.yml exec app php artisan config:cache
+    docker compose -f docker-compose.prod.yml exec app php artisan route:cache
+    ```
+
+## Dokumentasi API
+
+Dokumentasi lengkap untuk semua endpoint, termasuk contoh request dan response, tersedia dalam format Postman Collection atau file Markdown di dalam repository ini. Silakan merujuk ke file `POKTANI_API_DOCUMENTATION.md`.
+
+## Menjalankan Tes
+
+Untuk menjalankan suite tes otomatis (PHPUnit), gunakan perintah berikut di lingkungan development:
+```bash
+docker compose exec app php artisan test

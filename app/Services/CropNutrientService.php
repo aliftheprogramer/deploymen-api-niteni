@@ -6,7 +6,8 @@ use App\Repositories\CropNutrientRepository;
 use App\Models\Crop;
 use App\Models\Nutrient;
 use App\Models\CropNutrient;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Http\Request;
 
 class CropNutrientService
 {
@@ -17,9 +18,9 @@ class CropNutrientService
         $this->cropNutrientRepository = $cropNutrientRepository;
     }
 
-    public function getNutrientsForCrop(Crop $crop, int $perPage = 15): LengthAwarePaginator
+    public function getNutrientsForCrop(Crop $crop, Request $request): CursorPaginator
     {
-        return $this->cropNutrientRepository->getForCropPaginated($crop, $perPage);
+        return $this->cropNutrientRepository->getForCropPaginated($crop, $request);
     }
 
     public function addNutrientToCrop(Crop $crop, array $data): CropNutrient
@@ -41,6 +42,7 @@ class CropNutrientService
 
     public function updateNutrientRecord(CropNutrient $cropNutrient, array $data): CropNutrient
     {
+        // Snapshot tidak diubah, hanya data aplikasi
         return $this->cropNutrientRepository->update($cropNutrient, $data);
     }
 

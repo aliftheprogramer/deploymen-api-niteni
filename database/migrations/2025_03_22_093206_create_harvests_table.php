@@ -15,11 +15,9 @@ return new class extends Migration
             $table->unsignedBigInteger('unit_id');
             $table->date('harvest_date');
             $table->decimal('quantity', 10, 2);
-            $table->decimal('yield', 10, 4)->comment('Hasil panen per meter persegi');
-            $table->string('expectation_status', 50)->comment("Contoh: 'met', 'not_met'");
+            $table->decimal('yield', 10, 4);
+            $table->string('expectation_status', 50);
             $table->text('notes')->nullable();
-
-            // --- Kolom Snapshot ---
             $table->string('field_name_snapshot');
             $table->string('soil_type_snapshot')->nullable();
             $table->string('latitude_snapshot')->nullable();
@@ -31,7 +29,6 @@ return new class extends Migration
             $table->string('seed_name_snapshot');
             $table->string('seed_variety_snapshot')->nullable();
             $table->string('coordinator_name_snapshot')->nullable();
-            
             $table->timestamps();
 
             $table->foreign('crop_id')->references('id')->on('crops')->onDelete('cascade');

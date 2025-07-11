@@ -3,16 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, HasApiTokens;
+    use HasApiTokens, HasFactory, Notifiable;
 
-    // --- Role Constants Definition ---
+    // --- Definisi Konstanta untuk Peran (Role) ---
     public const ROLE_FARMER = 'farmer';
     public const ROLE_ADMIN = 'admin';
     public const ROLE_PARTNER = 'partner';
@@ -22,11 +22,10 @@ class User extends Authenticatable
         self::ROLE_ADMIN,
         self::ROLE_PARTNER,
     ];
-    // --- End of Constants Definition ---
-
+    // --- Akhir Definisi Konstanta ---
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var array<int, string>
      */
@@ -34,13 +33,13 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'phone_number', // <-- Tambahkan ini
-        'role',         // <-- Tambahkan ini
-        'address',      // <-- Tambahkan ini
+        'phone_number',
+        'role',
+        'address',
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Atribut yang harus disembunyikan saat serialisasi.
      *
      * @var array<int, string>
      */
@@ -50,7 +49,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -62,14 +61,27 @@ class User extends Authenticatable
         ];
     }
 
-    // Relationships
+    /**
+     * Mendapatkan semua lahan (fields) yang dimiliki oleh pengguna ini.
+     */
     public function fields(): HasMany
     {
-        return $this->hasMany(Field::class);
+        return $this->hasMany(Field::class, 'user_id', 'id');
     }
-    
+
+    /**
+     * Mendapatkan semua persemaian (nurseries) yang dibuat oleh pengguna ini.
+     */
+    public function nurseries(): HasMany
+    {
+        return $this->hasMany(Nursery::class, 'user_id', 'id');
+    }
+
+    /**
+     * Mendapatkan semua tanaman (crops) di mana pengguna ini menjadi koordinator.
+     */
     public function coordinatedCrops(): HasMany
     {
-        return $this->hasMany(Crop::class, 'field_coordinator_id');
+        return $this->hasMany(Crop::class, 'field_coordinator_id', 'id');
     }
 }

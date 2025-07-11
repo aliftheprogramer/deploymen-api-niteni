@@ -15,16 +15,13 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('crop_id');
             $table->unsignedBigInteger('nutrient_id');
+            $table->unsignedBigInteger('unit_id');
             $table->date('application_date');
             $table->decimal('quantity', 10, 2);
-            $table->unsignedBigInteger('unit_id');
-
-            // --- Kolom Snapshot ---
             $table->string('nutrient_name_snapshot');
             $table->string('nutrient_brand_snapshot')->nullable();
             $table->string('nutrient_category_snapshot');
             $table->decimal('nutrient_price_per_unit_snapshot', 12, 2);
-
             $table->timestamps();
 
             $table->foreign('crop_id')->references('id')->on('crops')->onDelete('cascade');

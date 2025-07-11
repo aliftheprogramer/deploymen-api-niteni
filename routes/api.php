@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+<<<<<<< HEAD
 use App\Http\Controllers\Api\FieldController;
 use App\Http\Controllers\Api\HarvestController;
 use App\Http\Controllers\Api\CropController;
@@ -10,6 +11,17 @@ use App\Http\Controllers\Api\NutrientController;
 use App\Http\Controllers\Api\SeedController;
 use App\Http\Controllers\Api\UnitController;
 use App\Models\User;
+=======
+use App\Http\Controllers\Api\FieldController; 
+use App\Http\Controllers\Api\HarvestController; 
+use App\Http\Controllers\Api\CropController; 
+use App\Http\Controllers\Api\CropNutrientController; 
+use App\Http\Controllers\Api\NutrientController; 
+use App\Http\Controllers\Api\SeedController; 
+use App\Http\Controllers\Api\UnitController; 
+use App\Http\Controllers\Api\NurseryController; 
+use App\Http\Controllers\Api\SoilTypeController;
+>>>>>>> staging/kebumen
 
 Route::prefix('auth')->group(function () {
     // Rute publik
@@ -46,14 +58,15 @@ Route::middleware('auth:sanctum')->group(function () {
     // Fields
     Route::get('/fields', [FieldController::class, 'index']);
     Route::post('/fields', [FieldController::class, 'store']);
-    Route::put('/fields/{field}', [FieldController::class, 'update'])->where('id', '[0-9]+');
-    Route::get('/fields/{field}', [FieldController::class, 'show'])->where('id', '[0-9]+');
-    // Gunakan POST untuk update agar bisa menangani multipart/form-data (gambar)
-    Route::post('/fields/{field}', [FieldController::class, 'update'])->where('id', '[0-9]+');
-    Route::delete('/fields/{field}', [FieldController::class, 'destroy'])->where('id', '[0-9]+');
+    Route::get('/fields/{field}', [FieldController::class, 'show']);
+    Route::put('/fields/{field}', [FieldController::class, 'update']);
+    Route::delete('/fields/{field}', [FieldController::class, 'destroy']);
 
     // Crop Nutriens
+    Route::get('/crops/{crop}/nutrients', [CropNutrientController::class, 'index']);
     Route::post('/crops/{crop}/nutrients', [CropNutrientController::class, 'store']);
+    Route::get('/crop-nutrients/{cropNutrient}', [CropNutrientController::class, 'show']);
+    Route::put('/crop-nutrients/{cropNutrient}', [CropNutrientController::class, 'update']);
     Route::delete('/crop-nutrients/{cropNutrient}', [CropNutrientController::class, 'destroy']);
 
     // Nutrient
@@ -76,4 +89,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/units/{unit}', [UnitController::class, 'show']);
     Route::put('/units/{unit}', [UnitController::class, 'update']);
     Route::delete('/units/{unit}', [UnitController::class, 'destroy']);
+<<<<<<< HEAD
 });
+=======
+
+    // Nursery
+    Route::get('/nurseries', [NurseryController::class, 'index']);
+    Route::post('/nurseries', [NurseryController::class, 'store']);
+    Route::get('/nurseries/{nursery}', [NurseryController::class, 'show']);
+    Route::put('/nurseries/{nursery}', [NurseryController::class, 'update']);
+    Route::delete('/nurseries/{nursery}', [NurseryController::class, 'destroy']);
+
+    // Soil Type
+    Route::get('/soil-types', [SoilTypeController::class, 'index']);
+    Route::post('/soil-types', [SoilTypeController::class, 'store']);
+    Route::get('/soil-types/{soil_type}', [SoilTypeController::class, 'show']);
+    Route::put('/soil-types/{soil_type}', [SoilTypeController::class, 'update']);
+    Route::delete('/soil-types/{soil_type}', [SoilTypeController::class, 'destroy']);
+});
+>>>>>>> staging/kebumen

@@ -6,16 +6,24 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    public function run()
+    /**
+     * Seed the application's database.
+     *
+     * Menjalankan semua seeder dalam urutan yang benar untuk memastikan
+     * integritas data dan relasi antar tabel.
+     */
+    public function run(): void
     {
         $this->call([
-            UserSeeder::class,
             UnitSeeder::class,
+            UserSeeder::class,
+            SoilTypeSeeder::class,
             SeedSeeder::class,
+            NutrientSeeder::class,
+            NurserySeeder::class,
             FieldSeeder::class,
             CropSeeder::class,
             HarvestSeeder::class,
-            NutrientSeeder::class,
             CropNutrientSeeder::class,
             ActiveCropFieldSeeder::class,
             User5FieldSeeder::class,

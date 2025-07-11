@@ -42,7 +42,7 @@ class CropNutrient extends Model
     {
         return $this->belongsTo(Nutrient::class, 'nutrient_id', 'id');
     }
-
+    
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class, 'unit_id', 'id');

@@ -11,14 +11,14 @@ class UpdateFieldRequest extends FormRequest
         return true;
     }
 
-    public function rules(): array
+    public function rules(): array 
     {
         return [
             'name' => 'sometimes|required|string|max:255',
             'land_area' => 'sometimes|required|numeric|min:0',
+            'soil_type_id' => 'sometimes|nullable|exists:soil_types,id',
             'latitude' => 'sometimes|nullable|string|max:255',
             'longitude' => 'sometimes|nullable|string|max:255',
-            'soil_type' => 'sometimes|nullable|string|max:100',
             'picture' => 'sometimes|nullable|image|mimes:jpeg,png,jpg|max:2048',
             'sub_village' => 'sometimes|nullable|string|max:255',
             'village' => 'sometimes|required|string|max:255',

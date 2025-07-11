@@ -9,8 +9,9 @@ use App\Models\Seed;
 use App\Models\Nutrient;
 use App\Models\Crop;
 use App\Models\CropNutrient;
-use App\Models\Unit; // <-- Impor model Unit
-use Illuminate\Support\Facades\DB;
+use App\Models\Unit;
+use App\Models\Nursery;
+use App\Models\SoilType; // <-- Impor model SoilType
 
 class ActiveCropFieldSeeder extends Seeder
 {
@@ -24,12 +25,11 @@ class ActiveCropFieldSeeder extends Seeder
         $coordinator = User::where('role', User::ROLE_ADMIN)->first();
         $cornSeed = Seed::where('variety', 'P32 Singa')->first();
         $ureaFertilizer = Nutrient::where('name', 'Pupuk Urea')->first();
-        $decisPesticide = Nutrient::where('name', 'Insektisida Decis 25 EC')->first();
         $unitKg = Unit::where('symbol', 'kg')->first();
-        $unitML = Unit::where('symbol', 'mL')->first();
+        $grumosolSoilType = SoilType::where('name', 'Grumosol')->first(); // <-- Ambil data jenis tanah
 
         // Pastikan semua data master ada
-        if (!$farmer || !$coordinator || !$cornSeed || !$ureaFertilizer || !$decisPesticide || !$unitKg || !$unitML) {
+        if (!$farmer || !$coordinator || !$cornSeed || !$ureaFertilizer || !$unitKg || !$grumosolSoilType) {
             $this->command->warn('Master data not found. Skipping ActiveCropFieldSeeder.');
             return;
         }
@@ -39,7 +39,7 @@ class ActiveCropFieldSeeder extends Seeder
             'user_id' => $farmer->id,
             'name' => 'Lahan Uji Coba Aktif',
             'land_area' => 500,
-            'soil_type' => 'Grumosol',
+            'soil_type_id' => $grumosolSoilType->id, // <-- PERBAIKAN: Gunakan soil_type_id
             'latitude' => '-6.9025',
             'longitude' => '107.6189',
             'sub_village' => 'Dusun Percobaan',
@@ -48,40 +48,34 @@ class ActiveCropFieldSeeder extends Seeder
         ]);
 
         // 2. Buat Tanaman (Crop) aktif di lahan tersebut
+        $nursery = Nursery::create([
+            'user_id' => $farmer->id,
+            'seed_id' => $cornSeed->id,
+            'sowing_date' => now()->subDays(40),
+            'quantity_sown' => 30,
+            'unit_id' => $unitKg->id,
+            'status' => 'completed'
+        ]);
         $activeCrop = Crop::create([
             'field_id' => $activeField->id,
-            'seed_id' => $cornSeed->id,
+            'nursery_id' => $nursery->id,
             'field_coordinator_id' => $coordinator->id,
             'planting_date' => now()->subDays(30),
-            'seed_quantity' => 25.0,
+            'plant_quantity' => 25.0,
+            'status' => 'active'
         ]);
 
         // 3. Tambahkan catatan penggunaan nutrisi untuk tanaman aktif tersebut
-        
-        // Penggunaan Pupuk
         CropNutrient::create([
             'crop_id' => $activeCrop->id,
             'nutrient_id' => $ureaFertilizer->id,
             'application_date' => now()->subDays(15),
             'quantity' => 50,
-            'unit_id' => $unitKg->id, // <-- PERBAIKAN: dari 'unit' ke 'unit_id'
+            'unit_id' => $unitKg->id,
             'nutrient_name_snapshot' => $ureaFertilizer->name,
             'nutrient_brand_snapshot' => $ureaFertilizer->brand,
             'nutrient_category_snapshot' => $ureaFertilizer->category,
             'nutrient_price_per_unit_snapshot' => $ureaFertilizer->price,
-        ]);
-
-        // Penggunaan Pestisida
-        CropNutrient::create([
-            'crop_id' => $activeCrop->id,
-            'nutrient_id' => $decisPesticide->id,
-            'application_date' => now()->subDays(10),
-            'quantity' => 100,
-            'unit_id' => $unitML->id, // <-- PERBAIKAN: dari 'unit' ke 'unit_id'
-            'nutrient_name_snapshot' => $decisPesticide->name,
-            'nutrient_brand_snapshot' => $decisPesticide->brand,
-            'nutrient_category_snapshot' => $decisPesticide->category,
-            'nutrient_price_per_unit_snapshot' => $decisPesticide->price,
         ]);
 
         $this->command->info('ActiveCropFieldSeeder has been run successfully.');

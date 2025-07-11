@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Field;
 use App\Models\Crop;
+use App\Models\CropNutrient;
 use App\Http\Requests\StoreFieldRequest;
 use App\Http\Requests\UpdateFieldRequest;
 
@@ -22,43 +23,27 @@ class FieldController extends Controller
         $this->fieldService = $fieldService;
     }
 
-    /**
-     * Menampilkan daftar lahan (fields) menggunakan Cursor Pagination.
-     */
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Field::class);
-
-        $fieldsPaginator = $this->fieldService->getAllFieldsCursor($request);
-        
-        // Transformasi data untuk item yang ada di halaman ini
-        $transformedItems = collect($fieldsPaginator->items())->map(function ($field) {
-            return $this->formatFieldBasic($field);
-        });
-
+        $fieldsPaginator = $this->fieldService->getAllFields($request);
+        $transformedItems = collect($fieldsPaginator->items())->map(fn($field) => $this->formatFieldBasic($field));
         return ApiResponse::cursor($fieldsPaginator, $transformedItems, 'Fields retrieved successfully.');
     }
 
     public function store(StoreFieldRequest $request)
     {
+        Gate::authorize('create', Field::class);
         $data = $request->validated();
         $data['user_id'] = $request->user()->id;
         $field = $this->fieldService->createField($data);
-        return ApiResponse::created($this->formatFieldBasic($field->load('user')), 'Field created successfully.');
+        return ApiResponse::created($this->formatFieldBasic($field->load('soilType')), 'Field created successfully.');
     }
 
     public function show(Field $field)
     {
         Gate::authorize('view', $field);
-
-        $field->load([
-            'user',
-            'crops' => function ($query) {
-                $query->with(['seed', 'coordinator', 'harvests', 'cropNutrients.nutrient'])
-                      ->orderBy('planting_date', 'desc');
-            }
-        ]);
-
+        $field->load(['user', 'soilType', 'crops' => fn($q) => $q->with(['nursery.seed.unit', 'coordinator', 'harvests', 'cropNutrients.nutrient'])->orderBy('planting_date', 'desc')]);
         return ApiResponse::success('Field detail retrieved successfully.', $this->formatFieldDetail($field));
     }
 
@@ -66,7 +51,7 @@ class FieldController extends Controller
     {
         Gate::authorize('update', $field);
         $updatedField = $this->fieldService->updateField($field, $request->validated());
-        return ApiResponse::success('Field updated successfully.', $this->formatFieldBasic($updatedField));
+        return ApiResponse::success('Field updated successfully.', $this->formatFieldBasic($updatedField->load('soilType')));
     }
 
     public function destroy(Field $field)
@@ -78,11 +63,8 @@ class FieldController extends Controller
 
     private function formatFieldBasic(Field $field): array
     {
-        // Cari tanaman aktif (yang terbaru dan belum punya catatan panen)
         $activeCrop = $field->relationLoaded('crops')
-            ? $field->crops->sortByDesc('planting_date')->first(function ($crop) {
-                return $crop->harvests->isEmpty();
-            })
+            ? $field->crops->firstWhere('status', Crop::STATUS_ACTIVE)
             : null;
 
          return [
@@ -90,40 +72,27 @@ class FieldController extends Controller
             'name' => $field->name,
             'land_area' => (float) $field->land_area,
             'picture_url' => $field->picture ? Storage::url($field->picture) : null,
-            'address' => [
-                'sub_village' => $field->sub_village,
-                'village' => $field->village,
-                'district' => $field->district,
-            ],
-            'soil_type' => $field->soil_type,
-            'active_crop' => $activeCrop ? [ // <-- DATA TANAMAN AKTIF DITAMBAHKAN
-                'id' => $activeCrop->id,
-                'planting_date' => $activeCrop->planting_date,
-                'seed_name' => $activeCrop->seed?->name,
-            ] : null,
+            'address' => ['sub_village' => $field->sub_village, 'village' => $field->village, 'district' => $field->district],
+            'soil_type' => $field->soilType?->name,
+            'active_crop' => $activeCrop ? ['id' => $activeCrop->id, 'seed_name' => $activeCrop->nursery?->seed?->name] : null,
         ];
     }
     
     private function formatFieldDetail(Field $field): array
     {
-        $allCrops = $field->relationLoaded('crops') ? $field->crops : collect();
-
-        $activeCrop = $allCrops->first(function ($crop) {
-            return $crop->harvests->isEmpty();
-        });
+        $activeCrop = $field->relationLoaded('crops')
+            ? $field->crops->firstWhere('status', Crop::STATUS_ACTIVE)
+            : null;
 
         return [
             'id' => $field->id,
             'name' => $field->name,
+            'owner' => ['id' => $field->user->id, 'name' => $field->user->name],
             'land_area' => (float) $field->land_area,
             'picture_url' => $field->picture ? Storage::url($field->picture) : null,
-            'address' => [
-                'sub_village' => $field->sub_village,
-                'village' => $field->village,
-                'district' => $field->district,
-            ],
-            'coordinates' => [ 'latitude' => $field->latitude, 'longitude' => $field->longitude ],
-            'soil_type' => $field->soil_type,
+            'address' => ['sub_village' => $field->sub_village, 'village' => $field->village, 'district' => $field->district],
+            'coordinates' => ['latitude' => $field->latitude, 'longitude' => $field->longitude],
+            'soil_type' => $field->soilType?->name,
             'created_at' => $field->created_at,
             'updated_at' => $field->updated_at,
             'active_crop' => $activeCrop ? $this->formatCropDetail($activeCrop) : null,
@@ -132,36 +101,25 @@ class FieldController extends Controller
 
     private function formatCropDetail(Crop $crop): array
     {
-        $allNutrientsUsed = $crop->relationLoaded('cropNutrients') ? $crop->cropNutrients : collect();
-
-        $formatNutrient = function ($cropNutrient) {
-            return [
-                'application_date' => $cropNutrient->application_date,
-                'name' => $cropNutrient->nutrient?->name,
-                'category' => $cropNutrient->nutrient?->category,
-                'quantity' => (float) $cropNutrient->quantity,
-                'unit' => $cropNutrient->unit?->symbol,
-            ];
-        };
-
-        $fertilizers_used = $allNutrientsUsed->filter(function ($cn) {
-            return $cn->nutrient?->category === 'pupuk';
-        })->map($formatNutrient)->values();
-
-        $pesticides_used = $allNutrientsUsed->filter(function ($cn) {
-            return in_array($cn->nutrient?->category, ['pestisida', 'fungisida', 'herbisida']);
-        })->map($formatNutrient)->values();
-
+        $fertilizers = $crop->cropNutrients->where('nutrient.category', 'pupuk');
+        $pesticides = $crop->cropNutrients->whereIn('nutrient.category', ['pestisida', 'fungisida', 'herbisida']);
         return [
             'id' => $crop->id,
             'planting_date' => $crop->planting_date,
-            'seed' => [
-                'name' => $crop->seed?->name,
-                'variety' => $crop->seed?->variety,
-            ],
+            'seed' => ['name' => $crop->nursery->seed->name, 'variety' => $crop->nursery->seed->variety],
             'coordinator_name' => $crop->coordinator?->name,
-            'fertilizers_used' => $fertilizers_used,
-            'pesticides_used' => $pesticides_used,
+            'fertilizers_used' => $fertilizers->map(fn($cn) => $this->formatNutrientUsage($cn))->values(),
+            'pesticides_used' => $pesticides->map(fn($cn) => $this->formatNutrientUsage($cn))->values(),
+        ];
+    }
+
+    private function formatNutrientUsage(CropNutrient $cn): array
+    {
+        return [
+            'application_date' => $cn->application_date,
+            'name' => $cn->nutrient_name_snapshot,
+            'quantity' => (float) $cn->quantity,
+            'unit' => $cn->unit?->symbol,
         ];
     }
 }

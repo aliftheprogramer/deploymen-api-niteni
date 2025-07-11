@@ -1,12 +1,11 @@
 <?php
 
-
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Field;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use App\Models\SoilType; // <-- Impor model SoilType
 
 class User5FieldSeeder extends Seeder
 {
@@ -20,16 +19,15 @@ class User5FieldSeeder extends Seeder
 
         // Cari user target
         $user = User::find($targetUserId);
+        // Ambil semua jenis tanah untuk digunakan secara acak
+        $soilTypes = SoilType::all();
 
-        // Hentikan seeder jika user tidak ditemukan
-        if (!$user) {
-            $this->command->warn("User with ID {$targetUserId} not found. Skipping User5FieldSeeder.");
+        // Hentikan seeder jika data master tidak ditemukan
+        if (!$user || $soilTypes->isEmpty()) {
+            $this->command->warn("User with ID {$targetUserId} or Soil Types not found. Skipping User5FieldSeeder.");
             return;
         }
-
-        // Daftar jenis tanah untuk data acak
-        $soilTypes = ['Andosol', 'Latosol', 'Aluvial', 'Regosol', 'Grumosol'];
-        // Daftar desa di Cianjur untuk data acak
+        
         $villages = ['Cipanas', 'Cugenang', 'Warungkondang', 'Gekbrong', 'Cibeber'];
 
         // Looping untuk membuat 20 data field
@@ -37,11 +35,12 @@ class User5FieldSeeder extends Seeder
             Field::create([
                 'user_id' => $user->id,
                 'name' => "Lahan {$user->name} #" . $i,
-                'land_area' => rand(150, 2000) + (rand(0, 99) / 100), // Luas acak antara 150 - 2000 m2
-                'soil_type' => $soilTypes[array_rand($soilTypes)],
-                'latitude' => '-6.' . rand(800000, 850000), // Koordinat acak di sekitar Cianjur
+                'land_area' => rand(150, 2000) + (rand(0, 99) / 100),
+                // PERBAIKAN: Menggunakan soil_type_id dengan ID acak dari koleksi
+                'soil_type_id' => $soilTypes->random()->id,
+                'latitude' => '-6.' . rand(800000, 850000),
                 'longitude' => '107.' . rand(100000, 150000),
-                'sub_village' => 'Dusun ' . chr(64 + $i), // Dusun A, B, C, ...
+                'sub_village' => 'Dusun ' . chr(64 + $i),
                 'village' => $villages[array_rand($villages)],
                 'district' => 'Cianjur',
             ]);

@@ -12,16 +12,8 @@ class Field extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',
-        'name',
-        'land_area',
-        'latitude',
-        'longitude',
-        'picture',
-        'sub_village',
-        'village',
-        'district',
-        'soil_type',
+        'user_id', 'name', 'land_area', 'soil_type_id',
+        'latitude', 'longitude', 'picture', 'sub_village', 'village', 'district',
     ];
 
     protected function casts(): array
@@ -30,14 +22,19 @@ class Field extends Model
             'land_area' => 'float',
         ];
     }
-    
+
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
-    
+
+    public function soilType(): BelongsTo
+    {
+        return $this->belongsTo(SoilType::class, 'soil_type_id', 'id');
+    }
+
     public function crops(): HasMany
     {
-        return $this->hasMany(Crop::class);
+        return $this->hasMany(Crop::class, 'field_id', 'id');
     }
 }
