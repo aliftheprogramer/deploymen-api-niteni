@@ -16,16 +16,17 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->string('name');
             $table->decimal('land_area', 10, 2);
-            $table->string('soil_type')->nullable();
+            $table->unsignedBigInteger('soil_type_id')->nullable();
             $table->string('latitude')->nullable();
             $table->string('longitude')->nullable();
+            $table->string('picture')->nullable();
             $table->string('sub_village')->nullable();
             $table->string('village');
             $table->string('district');
-            $table->string('picture')->nullable();
             $table->timestamps();
 
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('soil_type_id')->references('id')->on('soil_types')->onDelete('set null');
         });
     }
 

@@ -19,6 +19,8 @@ use App\Models\Seed;
 use App\Policies\SeedPolicy;
 use App\Models\Unit;
 use App\Policies\UnitPolicy;
+use App\Models\SoilType;
+use App\Policies\SoilTypePolicy;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -31,6 +33,7 @@ class AuthServiceProvider extends ServiceProvider
         Nutrient::class => NutrientPolicy::class,
         Seed::class => SeedPolicy::class, 
         Unit::class => UnitPolicy::class,
+        SoilType::class => SoilTypePolicy::class,
     ];
 
     public function boot(): void

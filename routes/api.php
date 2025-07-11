@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\NutrientController;
 use App\Http\Controllers\Api\SeedController; 
 use App\Http\Controllers\Api\UnitController; 
 use App\Http\Controllers\Api\NurseryController; 
+use App\Http\Controllers\Api\SoilTypeController;
 
 Route::prefix('auth')->group(function () {
     // Rute publik
@@ -84,4 +85,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/nurseries/{nursery}', [NurseryController::class, 'show']);
     Route::put('/nurseries/{nursery}', [NurseryController::class, 'update']);
     Route::delete('/nurseries/{nursery}', [NurseryController::class, 'destroy']);
+
+    // Soil Type
+    Route::get('/soil-types', [SoilTypeController::class, 'index']);
+    Route::post('/soil-types', [SoilTypeController::class, 'store']);
+    Route::get('/soil-types/{soil_type}', [SoilTypeController::class, 'show']);
+    Route::put('/soil-types/{soil_type}', [SoilTypeController::class, 'update']);
+    Route::delete('/soil-types/{soil_type}', [SoilTypeController::class, 'destroy']);
 });
