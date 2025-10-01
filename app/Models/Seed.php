@@ -27,9 +27,6 @@ class Seed extends Model
         ];
     }
 
-    /**
-     * Mendapatkan unit untuk benih ini.
-     */
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class, 'unit_id', 'id');

@@ -2,16 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
-<<<<<<< HEAD
-use App\Http\Controllers\Api\FieldController;
-use App\Http\Controllers\Api\HarvestController;
-use App\Http\Controllers\Api\CropController;
-use App\Http\Controllers\Api\CropNutrientController;
-use App\Http\Controllers\Api\NutrientController;
-use App\Http\Controllers\Api\SeedController;
-use App\Http\Controllers\Api\UnitController;
-use App\Models\User;
-=======
 use App\Http\Controllers\Api\FieldController; 
 use App\Http\Controllers\Api\HarvestController; 
 use App\Http\Controllers\Api\CropController; 
@@ -21,7 +11,6 @@ use App\Http\Controllers\Api\SeedController;
 use App\Http\Controllers\Api\UnitController; 
 use App\Http\Controllers\Api\NurseryController; 
 use App\Http\Controllers\Api\SoilTypeController;
->>>>>>> staging/kebumen
 
 Route::prefix('auth')->group(function () {
     // Rute publik
@@ -89,9 +78,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/units/{unit}', [UnitController::class, 'show']);
     Route::put('/units/{unit}', [UnitController::class, 'update']);
     Route::delete('/units/{unit}', [UnitController::class, 'destroy']);
-<<<<<<< HEAD
-});
-=======
 
     // Nursery
     Route::get('/nurseries', [NurseryController::class, 'index']);
@@ -107,4 +93,3 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/soil-types/{soil_type}', [SoilTypeController::class, 'update']);
     Route::delete('/soil-types/{soil_type}', [SoilTypeController::class, 'destroy']);
 });
->>>>>>> staging/kebumen
