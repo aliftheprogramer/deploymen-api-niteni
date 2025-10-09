@@ -1,8 +1,4 @@
-# FILE: docker-compose.prod.yml
-# (DIPERBARUI) Menggunakan volume bersama untuk kode aplikasi agar bisa diakses oleh Nginx.
-
 services:
-  #--- Layanan Aplikasi Laravel (PHP-FPM) ---
   app:
     build:
       context: .
@@ -11,32 +7,23 @@ services:
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
-      # Volume ini akan berisi kode aplikasi yang sudah di-build
-      # dan akan di-share dengan nginx.
       - poktani-app-code:/var/www/html
-      # Volume untuk storage tetap terpisah.
       - poktani-storage-volume:/var/www/html/storage
     env_file:
       - ./.env
 
-  #--- Layanan Web Server Nginx ---
   nginx:
     build:
       context: ./nginx
       dockerfile: Dockerfile.prod
     container_name: poktani-nginx-prod
     restart: unless-stopped
-    # ports:
-    #   - "8000:80"
     volumes:
-      # Nginx me-mount volume KODE yang sama, tapi dalam mode read-only.
       - poktani-app-code:/var/www/html:ro
-      # Nginx juga perlu akses ke storage untuk menyajikan file publik.
       - poktani-storage-volume:/var/www/html/storage:ro
     depends_on:
       - app
 
-  #--- Layanan Database PostgreSQL ---
   db:
     image: postgres:15-alpine
     container_name: poktani-db-prod
@@ -50,13 +37,11 @@ services:
     volumes:
       - poktani-db-data-prod:/var/lib/postgresql/data
 
-#--- Jaringan Docker ---
 networks:
   default:
     external: true
     name: npm_network
 
-#--- Volume untuk Persistence Data ---
 volumes:
   poktani-app-code:
     name: poktani-app-code

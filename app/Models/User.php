@@ -24,6 +24,18 @@ class User extends Authenticatable
     ];
     // --- Akhir Definisi Konstanta ---
 
+    // --- Definisi Konstanta untuk Status ---
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_VERIFIED = 'verified';
+    public const STATUS_REJECTED = 'rejected';
+
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_VERIFIED,
+        self::STATUS_REJECTED,
+    ];
+    // --- Akhir Definisi Konstanta ---
+
     /**
      * Atribut yang dapat diisi secara massal (mass assignable).
      *
@@ -35,6 +47,7 @@ class User extends Authenticatable
         'password',
         'phone_number',
         'role',
+        'status',
         'address',
     ];
 

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('password');
             $table->string('phone_number')->nullable()->unique();
             $table->string('role')->default(User::ROLE_FARMER);
+            $table->string('status')->default('pending');
             $table->text('address')->nullable();
             $table->rememberToken();
             $table->timestamps();

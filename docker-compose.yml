@@ -1,15 +1,12 @@
 services:
-  #--- Layanan Aplikasi Laravel (PHP-FPM) ---
   app:
     build:
       context: .
       dockerfile: Dockerfile.dev
-      # PERUBAHAN: Menambahkan build arguments
       args:
         USER_ID: ${UID:-1000}
         GROUP_ID: ${GID:-1000}
     container_name: poktani-app-dev
-    restart: unless-stopped
     env_file:
       - ./.env
     working_dir: /var/www/html
@@ -18,11 +15,9 @@ services:
     networks:
       - poktani-network
 
-  #--- Layanan Web Server Nginx ---
   nginx:
     image: nginx:1.19-alpine
     container_name: poktani-nginx-dev
-    restart: unless-stopped
     ports:
       - "8000:80"
     volumes:
@@ -33,11 +28,9 @@ services:
     networks:
       - poktani-network
 
-  #--- Layanan Database MySQL ---
   db:
-    image: postgres:15-alpine 
+    image: postgres:15-alpine
     container_name: poktani-db-dev
-    restart: unless-stopped
     env_file:
       - ./.env
     environment:
@@ -47,15 +40,13 @@ services:
     volumes:
       - poktani-db-data-dev:/var/lib/postgresql/data
     ports:
-      - "54320:5432" 
+      - "54320:5432"
     networks:
       - poktani-network
 
-#--- Jaringan Docker ---
 networks:
   poktani-network:
     driver: bridge
 
-#--- Volume untuk Persistence Data Database ---
 volumes:
   poktani-db-data-dev:
