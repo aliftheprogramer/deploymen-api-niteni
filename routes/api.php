@@ -11,25 +11,25 @@ use App\Http\Controllers\Api\SeedController;
 use App\Http\Controllers\Api\UnitController; 
 use App\Http\Controllers\Api\NurseryController; 
 use App\Http\Controllers\Api\SoilTypeController;
+use App\Http\Controllers\Api\UserController;
 
 Route::prefix('auth')->group(function () {
-    // Rute publik
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
 
-    // Rute yang dilindungi (harus login)
     Route::middleware('auth:sanctum')->group(function () {
-        Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
-        Route::put('/me', [AuthController::class, 'updateProfile']); // <-- RUTE BARU
-
+        Route::put('/me', [AuthController::class, 'updateProfile']); 
+        Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/register-special', [AuthController::class, 'registerSpecialUser'])
-             ->middleware('can:create,App\Models\User'); // Contoh otorisasi
+        ->middleware('can:create,App\Models\User');
     });
 });
 
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/users', [UserController::class, 'index']);
+    
     // Harvests
     Route::get('/harvests/history', [HarvestController::class, 'history']);
     Route::post('/crops/{crop}/harvests', [HarvestController::class, 'store']);
